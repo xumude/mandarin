@@ -8702,10 +8702,7 @@ function xmQHTML(bk, i, sel, reveal){
   }).join('') + '</div>';
   if(reveal){
     const ex = xmExpParts(it, opts);
-    if(XM_KIND === 'l'){   // the script and the choices carry these now (the question too, when it is one of the lines heard)
-      const asked = xlLines(bk, it).some(([, t]) => t === it[2] && XL_TR[t]);
-      ex.kw = null; ex.rest = ex.rest.filter(([lab]) => !/^(arti|meaning|arti pilihan|options mean)$/i.test(lab) && !(asked && /^(pertanyaan|question)$/i.test(lab)));
-    }
+    if(XM_KIND === 'l'){ ex.kw = null; ex.rest = ex.rest.filter(([lab]) => !/^(arti|meaning|arti pilihan|options mean|pertanyaan|question)$/i.test(lab)); }   // the script and the choices carry these now
     h += xmExpHTML(ex, it, XM_KIND === 'l' ? xlScript(bk, it) : '');
   }
   return h;
