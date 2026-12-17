@@ -8652,7 +8652,7 @@ function xmPickPart(bk){
   const rb = document.getElementById('xmBkReset');
   if(rb) rb.onclick = () => {
     closeForm();
-    askConfirm(tx('Reset {0}?', xmBookName(bk)), tx('All your answers in this volume will be cleared.'), tx('Reset'), true, LN_RESET_CODE).then(y => {
+    askConfirm(tx('Reset {0}?', xmBookName(bk)), tx('All your answers in this volume will be cleared.'), tx('Reset'), true).then(y => {
       if(!y) return;
       const s2 = xmLoad(); delete s2.p[bk]; xmSaveSt(s2); xmRender(); toast(tx('{0} reset', xmBookName(bk)));
     });
