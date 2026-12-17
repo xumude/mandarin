@@ -8550,7 +8550,7 @@ const examEl = document.getElementById('exam'), xmWrap = document.getElementById
 const xmClock = ms => `${Math.floor(ms / 60e3)}:${String(Math.floor(ms / 1e3) % 60).padStart(2, '0')}`;
 function xaCard(){
   const n = XM_KINDS.l.books.filter(xaHas).length, all = XM_KINDS.l.books.length;
-  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test audio')}</b><small>${n === all ? tx('All {0} volumes on this device', all) : tx('{0}/{1} volumes on this device, the rest read by your phone’s voice', n, all)}</small></span><em>${tx(n ? 'Manage' : 'Download')}</em></button>`;
+  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test audio')}</b><small>${n === all ? tx('All {0} volumes on this device', all) : tx('{0}/{1} volumes on this device, the rest read by your phone’s voice', n, all)}</small></span><em>${tx('Manage')}</em></button>`;
 }
 function xmRender(){
   const s = xmLoad(), saved = xmRunLoad();
