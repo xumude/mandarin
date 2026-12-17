@@ -8683,7 +8683,8 @@ function xmQHTML(bk, i, sel, reveal){
   const pic = XM_KIND !== 'l' && (band === 'A' || band === 'N') && part === 1, pics = Array.isArray(it[5]) ? it[5] : null;
   if(it[5] && !pic && !pics) h += `<img class="xm-img" src="${xmImg(it[5])}" alt="">`;
   const ask = tx(XM_ASK[band][part - 1] || '');
-  if(it[2]) h += `<div class="xm-q"><small>${esc(ask)}</small><span lang="zh-TW">${xmText(it[2])}</span></div>`;
+  const showQ = it[2] && (XM_KIND !== 'l' || bk[0] === 'N' || reveal);   // listening: the booklet prints only Novice's questions; the others are heard (shown once answered)
+  if(showQ) h += `<div class="xm-q"><small>${esc(ask)}</small><span lang="zh-TW">${xmText(it[2])}</span></div>`;
   else if(g && /［\d+］/.test(g[1])) h += `<div class="xm-q"><small>${esc(ask)}</small><span class="xm-bk on">${it[0]}</span></div>`;
   else if(ask) h += `<div class="xm-q"><small>${esc(ask)}</small></div>`;
   if(pic && it[5] && !pics) h += `<img class="xm-img" src="${xmImg(it[5])}" alt="">`;
