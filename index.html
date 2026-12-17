@@ -659,8 +659,7 @@
   .xm-stats b{ display:block; font-size:1.15rem; font-variant-numeric:tabular-nums; }
   .xm-stats span{ color:var(--sub); font-size:.72rem; }
   .xm-res p{ color:var(--sub); font-size:.8rem; line-height:1.5; margin:16px 0 0; }
-  .xm-kind + .xm-head{ padding-top:14px; }   /* the switch above takes the notch's space */
-  .xm-kind{ display:flex; gap:6px; padding:4px; margin:calc(14px + env(safe-area-inset-top,0px)) 0 0; border-radius:14px; background:var(--card-bg); border:1.5px solid var(--border); }
+  .xm-kind{ display:flex; gap:6px; padding:4px; margin:14px 0 0; border-radius:14px; background:var(--card-bg); border:1.5px solid var(--border); }
   .xm-kind button{ flex:1; border:0; border-radius:10px; padding:9px 6px; font:inherit; font-weight:700; font-size:.92rem; color:var(--sub); background:none; cursor:pointer; }
   .xm-kind button.on{ background:var(--accent); color:#fff; }
   .xl-note{ display:block; margin-top:4px; font-size:.75rem; color:var(--sub); }
@@ -8429,7 +8428,7 @@ Object.assign(ID_TEXT, {"TOCFL reading test": "Ujian membaca TOCFL", "Mock tests
   "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "TOCFL listening test": "Ujian mendengar TOCFL", "Listen": "Dengarkan", "What you heard": "Yang diperdengarkan",
   "For now the audio is read by your phone’s voice, from the test’s script.": "Untuk sementara audionya dibacakan suara HP dari naskah tes.", "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
   "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Loading the pictures…": "Memuat gambar soal…", "The pictures need an internet connection the first time": "Gambar soal perlu internet saat pertama kali dibuka", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Download the volumes you want. They stay on this device and work offline; an update of the app keeps them. A volume not downloaded is read by your phone’s voice.": "Download volume yang kamu mau. Tersimpan di perangkat ini dan bisa diputar offline; update aplikasi tidak menghapusnya. Volume yang belum diunduh dibacakan suara HP.", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device": "Semua {0} volume tersimpan di perangkat ini", "{0}/{1} volumes on this device · the rest read by your phone’s voice": "{0}/{1} volume tersimpan · sisanya dibacakan suara HP", "Manage": "Kelola",
-  "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
+  "TOCFL mock test": "Latihan ujian TOCFL", "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
   "Which picture matches what you hear?": "Gambar mana yang sesuai dengan yang kamu dengar?", "Choose the right answer.": "Pilih jawaban yang benar.", "Choose the answer that fits the picture.": "Pilih jawaban yang sesuai dengan gambar.",
@@ -8558,7 +8557,7 @@ function xmRender(){
   const h = s.h.filter(r => r.k != null)[0], last = h && h.v === 700 ? tx('Last result: {0}', `${h.score} · ${h.k ? XM_LADDER[h.k][0] : xmLvName(0, h.score)}`) : '';
   const books = band => XM_BOOKS.filter(b => b[0] === band).map(bk => {
     const p = s.p[bk] || {}, its = XM_DATA_K[bk].i, done = its.filter(it => p[it[0]] != null).length, right = its.filter(it => p[it[0]] === it[6]).length;
-    const go = done === its.length ? `<span class="xm-pill done">✓ ${right}/${its.length}</span>` : `<span class="xm-pill">${done ? tx('Continue') : tx('Start')}</span>`;
+    const go = done === its.length ? `<span class="xm-pill done">✓ ${right}/${its.length}</span>` : `<span class="xm-pill">${tx('Start')}</span>`;
     return `<button type="button" class="xm-book${done === its.length ? ' done' : ''}" data-bk="${bk}"><span class="ln-seal">V${bk[1]}</span><span class="xm-bt"><b>${tx('Vol. {0}', bk[1])}</b><i><u style="width:${done / its.length * 100}%"></u></i><small>${done ? tx('{0}/{1} done · {2} right', done, its.length, right) : tx('{0} questions', its.length)}</small></span>${go}</button>`;
   }).join('');
   const sim = saved
@@ -8566,13 +8565,13 @@ function xmRender(){
        <button type="button" class="cf-btn xm-cta2" data-sim="1">${tx('Start a new test')}</button>`
     : `<button type="button" class="cf-btn cf-yes xm-cta" data-sim="1">${tx('Start the test')}</button>`;
   const LI = XM_KIND === 'l', sec = (h, b) => b ? `<div class="xm-bk-h">${h}</div>${b}` : '';
-  xmWrap.innerHTML = `<div class="xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>
-    <div class="xm-head"><b>${tx(LI ? 'TOCFL listening test' : 'TOCFL reading test')} <span lang="zh-TW">${LI ? '聽力' : '閱讀'}</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>${LI ? xaCard() : ''}
+  xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL mock test')} <span lang="zh-TW">模擬測驗</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
+    <div class="xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : ''}
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: {0} questions, {1} minutes, no explanations until the end. Get your score (0–700) and level.', XM_SIM_N, XM_SIM_MIN)}</p></div></div>
       <div class="xm-chips"><span>⏱ ${XM_SIM_MIN} ${tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
       ${sim}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">2</span><div><h3>${tx('Practice with explanations')}</h3><p>${tx('Pick a volume. Answer one question at a time; the explanation comes right after.')}</p></div></div>
-      ${sec('NOVICE · 準備級', books('N'))}${sec('BAND A · A1–A2', books('A'))}${sec('BAND B · B1–B2', books('B'))}</div>
+      ${sec('NOVICE · N1–N2', books('N'))}${sec('BAND A · A1–A2', books('A'))}${sec('BAND B · B1–B2', books('B'))}</div>
     <div class="xm-note">TOCFL ${LI ? 'Listening' : 'Reading'} Mock Test · 國家華語測驗推動工作委員會 (SC-TOP)</div>`;
 }
 xmWrap.addEventListener('click', e => {
