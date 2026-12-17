@@ -664,9 +664,9 @@
   .xl-note{ display:block; margin-top:4px; font-size:.75rem; color:var(--sub); }
   .xa-card{ display:flex; align-items:center; gap:12px; width:100%; margin:18px 0 0; padding:12px 14px; border-radius:16px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
   .xa-card > span:first-child{ flex:1; min-width:0; }
-  .xa-card > em, .xa-card > .xa-ok, .xa-card > .xa-pg{ flex:none; width:96px; box-sizing:border-box; text-align:center; }   /* the ✓ (or the bar) where the button was */
+  .xa-card > em, .xa-card > .xa-ok{ flex:none; text-align:center; }   .xa-card > .xa-pg{ flex:none; width:90px; }   /* buttons as wide as their word */
   .xa-card > .xa-ok{ font-size:1.1rem; }
-  .xa-card > .xa-ok.xa-ok2{ width:auto; }   .xa-card > .xa-b{ width:96px; }   /* downloaded: ✓ and Delete, as in the audio list */
+
   .xa-card b{ display:block; font-size:1rem; }   /* as the sections' titles and words under them */
   .xa-card small{ display:block; color:var(--sub); font-size:.82rem; line-height:1.45; margin-top:4px; }
   .xa-card em{ flex:none; font-style:normal; padding:6px 13px; border-radius:999px; background:var(--accent); color:#fff; font-size:.78rem; font-weight:700; }
@@ -677,8 +677,7 @@
   .xa-n{ flex:1; min-width:0; }
   .xa-n b{ display:block; font-size:.9rem; font-weight:600; }
   .xa-n small{ color:var(--sub); font-size:.72rem; }
-  .xa-row > .xa-ok:last-child, .xa-row > .xa-pg{ flex:none; width:92px; text-align:center; }   /* in the list too: under the buttons */
-  .xa-b{ flex:none; min-width:92px; text-align:center; padding:6px 13px; border-radius:999px; border:0; background:var(--accent); color:#fff; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+  .xa-b{ flex:none; text-align:center; padding:6px 13px; border-radius:999px; border:0; background:var(--accent); color:#fff; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
   .xa-b.del{ background:transparent; color:var(--sub); border:1px solid var(--border); }
   .xa-ok{ color:#1e9e5a; font-weight:800; }
   .xa-pg{ flex:none; width:90px; height:6px; border-radius:9px; background:var(--border); overflow:hidden; }
