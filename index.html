@@ -560,7 +560,6 @@
   .xm-cta2{ display:block; width:100%; margin-top:8px; padding:11px 0; }
   .xm-last{ text-align:center; color:var(--sub); font-size:.8rem; margin-top:10px; }
   .xm-pill{ flex:none; padding:6px 13px; border-radius:999px; background:var(--accent); color:#fff; font-size:.78rem; font-weight:700; }
-  .xm-pill.done{ background:transparent; color:#1e9e5a; border:1px solid #1e9e5a; }
   .xm-book .xm-bt small{ display:block; color:var(--sub); font-size:.72rem; margin-top:4px; }
   .xm-pz{ padding-top:8vh; }
   .xm-pzi{ width:72px; height:72px; margin:0 auto 14px; border-radius:50%; background:rgba(224,139,43,.15); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:1.4rem; letter-spacing:-2px; }
@@ -8605,7 +8604,7 @@ function xmRender(){
   const h = s.h.filter(r => r.k != null)[0], last = h && h.v === 700 ? tx('Last result: {0}', `${h.score} · ${h.k ? XM_LADDER[h.k][0] : xmLvName(0, h.score)}`) : '';
   const books = band => XM_BOOKS.filter(b => b[0] === band).map(bk => {
     const p = s.p[bk] || {}, its = XM_DATA_K[bk].i, done = its.filter(it => p[it[0]] != null).length, right = its.filter(it => p[it[0]] === it[6]).length;
-    const go = done === its.length ? `<span class="xm-pill done">✓ ${right}/${its.length}</span>` : `<span class="xm-pill">${tx('Start')}</span>`;
+    const go = `<span class="xm-pill">${tx('Start')}</span>`;   // always Start: the row's line already says how many are right
     return `<button type="button" class="xm-book${done === its.length ? ' done' : ''}" data-bk="${bk}"${off}><span class="ln-seal">V${bk[1]}</span><span class="xm-bt"><b>${tx('Vol. {0}', bk[1])}</b><i><u style="width:${done / its.length * 100}%"></u></i><small>${done ? tx('{0}/{1} done · {2} right', done, its.length, right) : tx('{0} questions', its.length)}</small></span>${go}</button>`;
   }).join('');
   const sim = saved
