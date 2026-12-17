@@ -659,7 +659,8 @@
   .xm-stats b{ display:block; font-size:1.15rem; font-variant-numeric:tabular-nums; }
   .xm-stats span{ color:var(--sub); font-size:.72rem; }
   .xm-res p{ color:var(--sub); font-size:.8rem; line-height:1.5; margin:16px 0 0; }
-  .xm-kind{ display:flex; gap:6px; padding:4px; margin:0 0 14px; border-radius:14px; background:var(--card-bg); border:1.5px solid var(--border); }
+  .xm-kind + .xm-head{ padding-top:14px; }   /* the switch above takes the notch's space */
+  .xm-kind{ display:flex; gap:6px; padding:4px; margin:calc(14px + env(safe-area-inset-top,0px)) 0 0; border-radius:14px; background:var(--card-bg); border:1.5px solid var(--border); }
   .xm-kind button{ flex:1; border:0; border-radius:10px; padding:9px 6px; font:inherit; font-weight:700; font-size:.92rem; color:var(--sub); background:none; cursor:pointer; }
   .xm-kind button.on{ background:var(--accent); color:#fff; }
   .xl-note{ display:block; margin-top:4px; font-size:.75rem; color:var(--sub); }
