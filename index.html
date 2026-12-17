@@ -659,9 +659,7 @@
   .xm-stats b{ display:block; font-size:1.15rem; font-variant-numeric:tabular-nums; }
   .xm-stats span{ color:var(--sub); font-size:.72rem; }
   .xm-res p{ color:var(--sub); font-size:.8rem; line-height:1.5; margin:16px 0 0; }
-  .xm-kind{ display:flex; gap:6px; padding:4px; margin:14px 0 0; border-radius:14px; background:var(--card-bg); border:1.5px solid var(--border); }
-  .xm-kind button{ flex:1; border:0; border-radius:10px; padding:9px 6px; font:inherit; font-weight:700; font-size:.92rem; color:var(--sub); background:none; cursor:pointer; }
-  .xm-kind button.on{ background:var(--accent); color:#fff; }
+  .xm-kind{ margin:14px 0 0; }   /* the switch: the same as in Settings (.seg) */
   .xl-note{ display:block; margin-top:4px; font-size:.75rem; color:var(--sub); }
   .xa-card{ display:flex; align-items:center; gap:12px; width:100%; margin:18px 0 0; padding:12px 14px; border-radius:16px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
   .xa-card span{ flex:1; min-width:0; }
@@ -8566,7 +8564,7 @@ function xmRender(){
     : `<button type="button" class="cf-btn cf-yes xm-cta" data-sim="1">${tx('Start the test')}</button>`;
   const LI = XM_KIND === 'l', sec = (h, b) => b ? `<div class="xm-bk-h">${h}</div>${b}` : '';
   xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL mock test')} <span lang="zh-TW">模擬測驗</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
-    <div class="xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : ''}
+    <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : ''}
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: the explanations come at the end, with your score (0–700) and level.')}</p></div></div>
       <div class="xm-chips"><span>⏱ ${XM_SIM_MIN} ${tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
       ${sim}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
