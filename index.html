@@ -8396,7 +8396,7 @@ Object.assign(ID_TEXT, {"TOCFL reading test": "Ujian membaca TOCFL", "Mock tests
   "Which picture matches the sentence?": "Gambar mana yang sesuai dengan kalimat?", "Which sentence matches the picture?": "Kalimat mana yang sesuai dengan gambar?", "Which word fills the gap?": "Kata mana yang mengisi bagian kosong?", "Which phrase fills the gap?": "Frasa mana yang mengisi bagian kosong?",
   "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "TOCFL listening test": "Ujian mendengar TOCFL", "Listen": "Dengarkan", "What you heard": "Yang diperdengarkan",
   "For now the audio is read by your phone’s voice, from the test’s script.": "Untuk sementara audionya dibacakan suara HP dari naskah tes.", "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
-  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} saved": "{0} tersimpan", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Download the volumes you want. They stay on this device and work offline; an update of the app keeps them. A volume not downloaded is read by your phone’s voice.": "Download volume yang kamu mau. Tersimpan di perangkat ini dan bisa diputar offline; update aplikasi tidak menghapusnya. Volume yang belum diunduh dibacakan suara HP.", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device": "Semua {0} volume tersimpan di perangkat ini", "{0}/{1} volumes on this device · the rest read by your phone’s voice": "{0}/{1} volume tersimpan · sisanya dibacakan suara HP", "Manage": "Kelola",
+  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Download the volumes you want. They stay on this device and work offline; an update of the app keeps them. A volume not downloaded is read by your phone’s voice.": "Download volume yang kamu mau. Tersimpan di perangkat ini dan bisa diputar offline; update aplikasi tidak menghapusnya. Volume yang belum diunduh dibacakan suara HP.", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device": "Semua {0} volume tersimpan di perangkat ini", "{0}/{1} volumes on this device · the rest read by your phone’s voice": "{0}/{1} volume tersimpan · sisanya dibacakan suara HP", "Manage": "Kelola",
   "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
@@ -8683,7 +8683,7 @@ function xlScript(bk, it){
 let xlSeq = 0;
 function xlStop(){
   xlSeq++; try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
-  clearInterval(xaPoll); try{ xaEl.pause(); }catch(e){}
+  clearInterval(xaPoll); try{ if(!xaEl.paused){ xaEl.pause(); setAudioSession(); } }catch(e){}
   xmBody.querySelectorAll('.xl-pb').forEach(b => { b.classList.remove('on'); b.innerHTML = W_IC.play; b.setAttribute('aria-label', tx('Play')); });
 }
 function xlPlay(bk, i, onlyQ){
@@ -8719,6 +8719,7 @@ xmBody.addEventListener('click', e => {
 // from the page, so an update of the page downloads nothing again; XL_AUD gives where each question is in its file ----------
 const XA_URL = 'https://xumude.github.io/mandarin/audio/';
 const xaEl = new Audio(); xaEl.preload = 'auto';
+xaEl.addEventListener('error', () => { if(xaEl.src.startsWith('blob:')) xlStop(); });   // a broken file: the ▶ is let go
 let xaDB = null, xaHave = {}, xaURL = {}, xaJob = {}, xaPoll = null, xaUnl = false;
 function xaUnlock(){   // a phone lets a sound start later (after a wait, or reading the file) once it has played on a tap: a moment of silence, on the first tap
   if(xaUnl || !Object.keys(xaHave).length) return; xaUnl = true;
@@ -8743,7 +8744,7 @@ function xaScan(){   // what is on the device; a file of an older version is let
 }
 const xaMB = n => (n / 1048576).toFixed(1) + ' MB';
 async function xaGet(bk){
-  const a = XL_AUD[bk]; if(!a || xaJob[bk] || xaHas(bk)) return;
+  const a = XL_AUD[bk]; if(!a || xaJob[bk] || xaHas(bk)) return true;
   xaJob[bk] = {got: 0, all: a.s}; xaPaint();
   try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); }catch(e){}
   try{
@@ -8754,8 +8755,9 @@ async function xaGet(bk){
     const blob = new Blob(parts, {type: 'audio/mp4'});
     if(blob.size !== a.s) throw new Error('size');
     await xaDo('readwrite', st => st.put(blob, a.f)); xaHave[a.f] = blob.size;
-  }catch(e){ toast(tx('Download failed. Check your connection and try again.')); }
-  delete xaJob[bk]; xaPaint();
+    delete xaJob[bk]; xaPaint(); return true;
+  }catch(e){ toast(tx(e && e.name === 'QuotaExceededError' ? 'Not enough space on this device' : 'Download failed. Check your connection and try again.')); }
+  delete xaJob[bk]; xaPaint(); return false;
 }
 async function xaDrop(bk){
   const f = XL_AUD[bk].f; xlStop();
@@ -8770,7 +8772,7 @@ async function xaPick(files){   // files given from the device: known by their n
     if(!a || a.f !== `L${bk}-v${m[2]}.m4a`) continue;
     try{ await xaDo('readwrite', st => st.put(file.slice(0, file.size, 'audio/mp4'), a.f)); xaHave[a.f] = file.size; n++; }catch(e){}
   }
-  toast(n ? tx('{0} saved', n) : tx('These are not the test’s audio files'));
+  toast(n ? tx('{0} files saved', n) : tx('These are not the test’s audio files'));
   xaPaint();
 }
 async function xaSrc(bk){
@@ -8787,6 +8789,7 @@ function xaPlay(bk, it, onlyQ){   // the passage (first question of a group, or 
     if(seq !== xlSeq) return;
     if(!u){ xlStop(); return; }
     let k = 0;
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}   // iPhone: heard with the silent switch on too (the app's sounds are "ambient", hushed by it)
     const go = () => {
       if(seq !== xlSeq) return;
       if(k >= segs.length){ xlStop(); return; }
@@ -8829,7 +8832,7 @@ function xaForm(){
   fmBox.classList.add('narrow'); xaPaint();
   const box = document.getElementById('xaList');
   box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'); if(g) xaGet(g.dataset.xaget); if(d) xaDrop(d.dataset.xadel); };
-  document.getElementById('xaAll').onclick = async () => { for(const bk of XM_KINDS.l.books) if(!xaHas(bk)) await xaGet(bk); };
+  document.getElementById('xaAll').onclick = async () => { for(const bk of XM_KINDS.l.books) if(!xaHas(bk) && !await xaGet(bk)) break; };   // one fails (offline): the rest are not tried
   const inp = document.getElementById('xaPickI');
   document.getElementById('xaPickB').onclick = () => inp.click();
   inp.onchange = () => { if(inp.files.length) xaPick([...inp.files]); inp.value = ''; };
@@ -8954,7 +8957,7 @@ function xmUnpause(){
   r.paused = false; r.end = Date.now() + r.left;
   r.queue.unshift(r.cur); xmSimNext(); xmSimTick();
 }
-document.addEventListener('visibilitychange', () => { if(document.hidden && XR && XR.sim && !XR.done && !XR.paused) xmPause(); });   // the phone locked, another app: the clock stops
+document.addEventListener('visibilitychange', () => { if(document.hidden && XR){ if(XR.sim && !XR.done && !XR.paused) xmPause(); else xlStop(); } });   // the phone locked, another app: the clock stops
 function xmSimTick(){
   const r = XR; if(!r || !r.sim || r.done){ clearInterval(xmTick); return; }
   if(r.paused) return;
