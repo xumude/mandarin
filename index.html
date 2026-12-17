@@ -1579,8 +1579,8 @@ function inflateRawSync(src){
 <script>__ldp(74)</script>
 <script type="text/plain" class="appSrc">
 
-// ---- heavy parts kept outside the page on the website (the mock tests' pictures, the Kai font, the bear's sheets), fetched when first
-// wanted and kept on the device (Cache Storage) so they work offline after. PARTS is null in the one-file build: everything is inside ----
+// ---- heavy parts kept outside the page on the website (the mock tests' pictures), downloaded from the test panel's card and
+// kept on the device (Cache Storage), so they work offline after. PARTS is null in the one-file build: everything is inside ----
 const PARTS = {"xmImg":{"u":"parts/xmImg.c0bcdd5a3a.json","s":4516346},"xlImg":{"u":"parts/xlImg.cdf684bdc6.json","s":4906719}};
 const PART_HOME = 'https://xumude.github.io/mandarin/', PART_CACHE = 'tocfl-parts';
 const partMem = {};
@@ -1874,11 +1874,7 @@ let hzKaiFace = null;
 function hzKaiLoad(){
   if(hzKaiFace) return hzKaiFace;
   try{
-    const el = document.querySelector('script.fontData');
-    if(!el && PARTS && PARTS.font && typeof FontFace !== 'undefined'){   // on the website: the font is a part of its own
-      return hzKaiFace = partJSON('font').then(o => { hzKaiFace = null; const s2 = document.createElement('script'); s2.type = 'application/json'; s2.className = 'fontData'; s2.textContent = JSON.stringify(o); document.head.appendChild(s2); return hzKaiLoad(); }, () => { hzKaiFace = null; });
-    }
-    const src = el && JSON.parse(el.textContent).kai;
+    const el = document.querySelector('script.fontData'), src = el && JSON.parse(el.textContent).kai;
     if(!src || typeof FontFace === 'undefined') return hzKaiFace = Promise.resolve();
     // its hanzi are drawn smaller in their box than the usual font's: made 26% bigger (as big as 黑體's, and 5% more: its thin strokes look smaller). Only for the hanzi and
     // their punctuation (not the space), so the lines keep the usual font's height and nothing on screen moves
@@ -2112,9 +2108,7 @@ function mascotSheet(k, v){
     s = mascotSheets[id] = {ready: false, img: null, wait: []};
     const im = new Image();
     im.onload = () => { s.img = im; s.ready = true; s.wait.splice(0).forEach(f => f()); };
-    const key = v === 'brown' ? `sheet-${k}-brown` : `sheet-${k}`;
-    if(MASCOT_IMG[key]) im.src = MASCOT_IMG[key];
-    else if(PARTS && PARTS[key]) partText(key).then(u => { MASCOT_IMG[key] = u; im.src = u; }, () => { delete mascotSheets[id]; });   // on the website: fetched the first time; offline then, asked again next time
+    im.src = MASCOT_IMG[v === 'brown' ? `sheet-${k}-brown` : `sheet-${k}`];
   }
   return s;
 }
@@ -7658,6 +7652,7 @@ function backupData(){
     exam: xmLoadK('r'),                                  // the TOCFL reading test: practice answers, simulation results
     examRun: xmRunLoadK('r'),                            // a simulation left halfway: it goes on where it stopped
     listen: xmLoadK('l'), listenRun: xmRunLoadK('l'),    // the same for the listening test
+    examKind: XM_KIND,                                   // the test panel on reading or listening
     learnOpen: lnOpenLoad(),                             // the units opened or closed on the path
     hzFont: HZ_FONT,                                     // 黑體 / 楷體
     buddy: mascotMineV,                                  // your bear: Ollie or Misha
@@ -7762,6 +7757,7 @@ function importBackup(data){
         else if(run in data){ try{ localStorage.removeItem(K.run); }catch(e){} }   // none in the file: no old one left half-done here
         if(data[st] && typeof data[st] === 'object'){ try{ localStorage.setItem(K.ls, JSON.stringify({p: data[st].p || {}, h: Array.isArray(data[st].h) ? data[st].h : []})); }catch(e){} }
       });
+      if(data.examKind === 'r' || data.examKind === 'l'){ xmUseKind(data.examKind); try{ localStorage.setItem(XM_KIND_LS, XM_KIND); }catch(e){} }
       xmRender();
       if(data.learnOpen && typeof data.learnOpen === 'object' && !Array.isArray(data.learnOpen)){
         const o = {}; Object.keys(data.learnOpen).slice(0, 500).forEach(k => { if(k.length < 40 && typeof data.learnOpen[k] === 'boolean') o[k] = data.learnOpen[k]; });
@@ -8435,14 +8431,14 @@ const XM_SIM_N = 35, XM_SIM_MIN_N = 25;   // like the CAT: about 35 questions (2
 let XM_KIND = 'r', XM_K = XM_KINDS.r, XM_DATA_K = XM_DATA, XM_LS = '', XM_RUN = '', XM_BOOKS = [], XM_SIM_BOOKS = [], XM_SIM_MIN = 60, XM_PART = {}, XM_ASK = {};
 // correct answers out of 50 → scaled score
 const XM_SCALE = [0, 10, 10, 10, 13, 16, 19, 21, 23, 25, 27, 29, 31, 32, 34, 35, 37, 38, 39, 41, 42, 43, 45, 46, 47, 48, 49, 51, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 66, 68, 70, 71, 72, 73, 74, 76, 78, 79, 80];
-Object.assign(ID_TEXT, {"TOCFL reading test": "Ujian membaca TOCFL", "Mock tests from SC-TOP, with explanations": "Soal latihan resmi SC-TOP, lengkap dengan pembahasan", "Test simulation": "Simulasi ujian",
+Object.assign(ID_TEXT, { "Mock tests from SC-TOP, with explanations": "Soal latihan resmi SC-TOP, lengkap dengan pembahasan", "Test simulation": "Simulasi ujian",
   "Practice with explanations": "Latihan dengan pembahasan",
   "Answer one question at a time; the explanation comes right after.": "Jawab satu per satu; pembahasan langsung muncul setelahnya.", "Vol. {0}": "Vol. {0}", "All parts": "Semua bagian", "Part {0}": "Bagian {0}",
   "Sentence → picture": "Kalimat → gambar", "Picture → sentence": "Gambar → kalimat", "Picture and gaps": "Gambar & isian", "Complete the paragraph": "Melengkapi paragraf", "Reading": "Bacaan", "Fill in the gaps": "Isian rumpang", "Reading comprehension": "Pemahaman bacaan",
   "Which picture matches the sentence?": "Gambar mana yang sesuai dengan kalimat?", "Which sentence matches the picture?": "Kalimat mana yang sesuai dengan gambar?", "Which word fills the gap?": "Kata mana yang mengisi bagian kosong?", "Which phrase fills the gap?": "Frasa mana yang mengisi bagian kosong?",
-  "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "TOCFL listening test": "Ujian mendengar TOCFL", "Listen": "Dengarkan", "What you heard": "Yang diperdengarkan",
-  "For now the audio is read by your phone’s voice, from the test’s script.": "Untuk sementara audionya dibacakan suara HP dari naskah tes.", "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
-  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Loading the pictures…": "Memuat gambar soal…", "The pictures need an internet connection the first time": "Gambar soal perlu internet saat pertama kali dibuka", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Download the volumes you want. They stay on this device and work offline; an update of the app keeps them. A volume not downloaded is read by your phone’s voice.": "Download volume yang kamu mau. Tersimpan di perangkat ini dan bisa diputar offline; update aplikasi tidak menghapusnya. Volume yang belum diunduh dibacakan suara HP.", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device.": "Semua {0} volume tersimpan di perangkat ini.", "{0}/{1} volumes on this device, the rest read by your phone’s voice.": "{0}/{1} volume tersimpan, sisanya dibacakan suara HP.", "Manage": "Kelola", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "The questions’ pictures, {0}.": "Gambar soal, {0}.", "Download the questions’ pictures first, in Manage.": "Unduh dulu gambar soal di Kelola.", "The questions’ pictures": "Gambar soal", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "{0}/{1} volumes downloaded": "{0}/{1} volume terunduh", "Kept on this device, plays offline.": "Tersimpan di perangkat ini, bisa diputar offline.",
+  "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "What you heard": "Yang diperdengarkan",
+  "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
+  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device.": "Semua {0} volume tersimpan di perangkat ini.", "{0}/{1} volumes on this device, the rest read by your phone’s voice.": "{0}/{1} volume tersimpan, sisanya dibacakan suara HP.", "Manage": "Kelola", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "The questions’ pictures, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, plays offline.": "Tersimpan di perangkat ini, bisa diputar offline.",
   "TOCFL mock test": "Latihan ujian TOCFL", "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
@@ -8481,9 +8477,9 @@ function rsGet(n){
   partText(n, got => { if(rsJob[n]){ rsJob[n].got = got; rsBar(n); } }).then(t => { xmImgIn(); Object.assign(XM_IMG, JSON.parse(t)); xmImgHas[n] = rsOK[n] = true; },
     () => toast(tx('Download failed. Check your connection and try again.'))).then(() => { delete rsJob[n]; xmRender(); xaPaint(); });
 }
-function rsCard(){   // reading's card; listening's is the audio card, with the pictures in its list
-  const n = rsPart('r'); if(!n) return '';
-  const j = rsJob[n], ok = rsReady('r');
+function rsCard(kind){   // the card of a kind's resources (its pictures), above the rest
+  const n = rsPart(kind); if(!n) return '';
+  const j = rsJob[n], ok = rsReady(kind);
   const sub = ok ? tx('Ready, works offline.') : tx('The questions’ pictures, {0}.', xaMB(PARTS[n].s));
   const act = j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : ok ? '<span class="xa-ok">✓</span>' : `<em>${tx('Download')}</em>`;
   return ok || j ? `<div class="xa-card"><span><b>${tx('Test resources')}</b><small>${sub}</small></span>${act}</div>`
@@ -8590,7 +8586,7 @@ const examEl = document.getElementById('exam'), xmWrap = document.getElementById
 const xmClock = ms => `${Math.floor(ms / 60e3)}:${String(Math.floor(ms / 1e3) % 60).padStart(2, '0')}`;
 function xaCard(){
   const n = XM_KINDS.l.books.filter(xaHas).length, all = XM_KINDS.l.books.length;
-  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test audio')}</b><small>${!rsReady('l') ? tx('Download the questions’ pictures first, in Manage.') : n === all ? tx('All {0} volumes on this device.', all) : tx('{0}/{1} volumes on this device, the rest read by your phone’s voice.', n, all)}</small></span><em>${tx('Manage')}</em></button>`;
+  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test audio')}</b><small>${n === all ? tx('All {0} volumes on this device.', all) : tx('{0}/{1} volumes on this device, the rest read by your phone’s voice.', n, all)}</small></span><em>${tx('Manage')}</em></button>`;
 }
 function xmRender(){
   const s = xmLoad(), saved = xmRunLoad();
@@ -8608,7 +8604,7 @@ function xmRender(){
   const LI = XM_KIND === 'l', sec = (h, b) => b ? `<div class="xm-bk-h">${h}</div>${b}` : '';
   const off = rsReady(XM_KIND) ? '' : ' disabled';   // no test until its resources are downloaded
   xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL mock test')} <span lang="zh-TW">模擬測驗</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
-    <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : rsCard()}
+    <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${rsCard(XM_KIND)}${LI ? xaCard() : ''}
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: the explanations come at the end, with your score (0–700) and level.')}</p></div></div>
       <div class="xm-chips"><span>⏱ ${XM_SIM_MIN} ${tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
       ${simH}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
@@ -8894,9 +8890,7 @@ function xaPlay(bk, it, onlyQ){   // the passage (first question of a group, or 
 }
 function xaBar(bk){ const u = document.querySelector(`[data-xaj="${bk}"] u`), j = xaJob[bk]; if(u && j) u.style.width = Math.min(100, j.got / j.all * 100) + '%'; }
 function xaRows(){
-  const n = rsPart('l'), j = n && rsJob[n];
-  const pic = n ? `<div class="xa-row"><span class="xa-n"><b>${tx('Test resources')}</b><small>${tx('The questions’ pictures')} · ${xaMB(PARTS[n].s)}</small></span>${j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : rsReady('l') ? '<span class="xa-ok">✓</span>' : `<button type="button" class="xa-b" data-rsget="${n}">${tx('Download')}</button>`}</div>` : '';
-  return pic + XM_KINDS.l.books.map(bk => {
+  return XM_KINDS.l.books.map(bk => {
     const a = XL_AUD[bk], j = xaJob[bk], have = xaHas(bk);
     const act = j ? `<span class="xa-pg" data-xaj="${bk}"><u style="width:${j.got / j.all * 100}%"></u></span>`
       : have ? `<span class="xa-ok">✓</span><button type="button" class="xa-b del" data-xadel="${bk}">${tx('Delete')}</button>`
@@ -8919,7 +8913,7 @@ function xaForm(){
     <input type="file" id="xaPickI" accept=".m4a,audio/mp4,audio/*" multiple hidden>`);
   fmBox.classList.add('narrow'); xaPaint();
   const box = document.getElementById('xaList');
-  box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'), r = e.target.closest('[data-rsget]'); if(r) rsGet(r.dataset.rsget); if(g) xaGet(g.dataset.xaget);
+  box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'); if(g) xaGet(g.dataset.xaget);
     if(d){   // as a reset: asked first, the words put in order; the list comes back after
       const bk = d.dataset.xadel; closeForm();
       askConfirm(tx('Delete the audio of {0}?', xmBookName(bk)), tx('It is removed from this device. You can download it again later.'), tx('Delete'), true, LN_RESET_CODE).then(y => { if(y) xaDrop(bk); xaForm(); });
