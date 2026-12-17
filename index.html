@@ -8952,10 +8952,11 @@ function xaForm(){
   fmBox.classList.add('narrow'); xaPaint();
   const box = document.getElementById('xaList');
   box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'), r = e.target.closest('[data-rsget]'), rd = e.target.closest('[data-rsdel]'); if(r) rsGet(r.dataset.rsget);
-    if(rd){ closeForm(); rsAskDrop(rd.dataset.rsdel, xaForm); return; } if(g) xaGet(g.dataset.xaget);
-    if(d){   // as a reset: asked first, the words put in order; the list comes back after
-      const bk = d.dataset.xadel; closeForm();
-      askConfirm(tx('Delete the audio of {0}?', xmBookName(bk)), tx('It is removed from this device. You can download it again later.'), tx('Delete'), true, LN_RESET_CODE).then(y => { if(y) xaDrop(bk); xaForm(); });
+    if(rd){ rsAskDrop(rd.dataset.rsdel); return; }   // asked on top of the list (stacked), the list stays
+    if(g) xaGet(g.dataset.xaget);
+    if(d){   // as a reset: asked first, the words put in order; asked on top of the list, which stays
+      const bk = d.dataset.xadel;
+      askConfirm(tx('Delete the audio of {0}?', xmBookName(bk)), tx('It is removed from this device. You can download it again later.'), tx('Delete'), true, LN_RESET_CODE).then(y => { if(y) xaDrop(bk); });
     }
   };
   document.getElementById('xaAll').onclick = async () => { for(const bk of XM_KINDS.l.books) if(!xaHas(bk) && !await xaGet(bk)) break; };   // one fails (offline): the rest are not tried
