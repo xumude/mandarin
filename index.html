@@ -8438,7 +8438,7 @@ Object.assign(ID_TEXT, { "Mock tests from SC-TOP, with explanations": "Soal lati
   "Which picture matches the sentence?": "Gambar mana yang sesuai dengan kalimat?", "Which sentence matches the picture?": "Kalimat mana yang sesuai dengan gambar?", "Which word fills the gap?": "Kata mana yang mengisi bagian kosong?", "Which phrase fills the gap?": "Frasa mana yang mengisi bagian kosong?",
   "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "What you heard": "Yang diperdengarkan",
   "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
-  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device.": "Semua {0} volume tersimpan di perangkat ini.", "{0}/{1} volumes on this device, the rest read by your phone’s voice.": "{0}/{1} volume tersimpan, sisanya dibacakan suara HP.", "Manage": "Kelola", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "The questions’ pictures, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, plays offline.": "Tersimpan di perangkat ini, bisa diputar offline.",
+  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "All downloaded": "Semua sudah terunduh", "Choose files from this device": "Pilih file dari perangkat", "Manage": "Kelola", "Images not downloaded yet.": "Gambar soal belum diunduh.", "Images ready, {0}/{1} audio downloaded.": "Gambar soal siap, {0}/{1} audio terunduh.", "{0}/{1} audio downloaded.": "{0}/{1} audio terunduh.", "AUDIO": "AUDIO", "Question images": "Gambar soal", "IMAGES": "GAMBAR", "Download all audio ({0})": "Download semua audio ({0})", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "Question images, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, works offline.": "Tersimpan di perangkat ini, bisa dipakai offline.",
   "TOCFL mock test": "Latihan ujian TOCFL", "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
@@ -8480,7 +8480,7 @@ function rsGet(n){
 function rsCard(kind){   // the card of a kind's resources (its pictures), above the rest
   const n = rsPart(kind); if(!n) return '';
   const j = rsJob[n], ok = rsReady(kind);
-  const sub = ok ? tx('Ready, works offline.') : tx('The questions’ pictures, {0}.', xaMB(PARTS[n].s));
+  const sub = ok ? tx('Ready, works offline.') : tx('Question images, {0}.', xaMB(PARTS[n].s));
   const act = j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : ok ? '<span class="xa-ok">✓</span>' : `<em>${tx('Download')}</em>`;
   return ok || j ? `<div class="xa-card"><span><b>${tx('Test resources')}</b><small>${sub}</small></span>${act}</div>`
     : `<button type="button" class="xa-card" data-rsget="${n}"><span><b>${tx('Test resources')}</b><small>${sub}</small></span>${act}</button>`;
@@ -8586,7 +8586,8 @@ const examEl = document.getElementById('exam'), xmWrap = document.getElementById
 const xmClock = ms => `${Math.floor(ms / 60e3)}:${String(Math.floor(ms / 1e3) % 60).padStart(2, '0')}`;
 function xaCard(){
   const n = XM_KINDS.l.books.filter(xaHas).length, all = XM_KINDS.l.books.length;
-  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test audio')}</b><small>${n === all ? tx('All {0} volumes on this device.', all) : tx('{0}/{1} volumes on this device, the rest read by your phone’s voice.', n, all)}</small></span><em>${tx('Manage')}</em></button>`;
+  const sub = !rsReady('l') ? tx('Images not downloaded yet.') : rsPart('l') ? tx('Images ready, {0}/{1} audio downloaded.', n, all) : tx('{0}/{1} audio downloaded.', n, all);
+  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test resources')}</b><small>${sub}</small></span><em>${tx('Manage')}</em></button>`;   // listening's resources: the pictures and the audio, in one place
 }
 function xmRender(){
   const s = xmLoad(), saved = xmRunLoad();
@@ -8604,7 +8605,7 @@ function xmRender(){
   const LI = XM_KIND === 'l', sec = (h, b) => b ? `<div class="xm-bk-h">${h}</div>${b}` : '';
   const off = rsReady(XM_KIND) ? '' : ' disabled';   // no test until its resources are downloaded
   xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL mock test')} <span lang="zh-TW">模擬測驗</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
-    <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${rsCard(XM_KIND)}${LI ? xaCard() : ''}
+    <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : rsCard('r')}
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: the explanations come at the end, with your score (0–700) and level.')}</p></div></div>
       <div class="xm-chips"><span>⏱ ${XM_SIM_MIN} ${tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
       ${simH}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
@@ -8898,20 +8899,30 @@ function xaRows(){
     return `<div class="xa-row"><span class="xa-n"><b>${esc(xmBookName(bk))}</b><small>${xaMB(a.s)}</small></span>${act}</div>`;
   }).join('');
 }
+function xaPic(){   // the dialog's first part: the question images (needed before a test starts)
+  const n = rsPart('l'); if(!n) return '';
+  const j = rsJob[n], ok = rsReady('l');
+  const act = j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : ok ? '<span class="xa-ok">✓</span>' : `<button type="button" class="xa-b" data-rsget="${n}">${tx('Download')}</button>`;
+  return `<div class="xm-bk-h">${tx('IMAGES')}</div><div class="xa-list"><div class="xa-row"><span class="xa-n"><b>${tx('Question images')}</b><small>${xaMB(PARTS[n].s)}</small></span>${act}</div></div>`;   // a row as the audio's, under its own heading
+}
 function xaPaint(){
   const l = document.getElementById('xaList'); if(l) l.innerHTML = xaRows();
+  const pc = document.getElementById('xaPic'); if(pc) pc.innerHTML = xaPic();
   const all = document.getElementById('xaAll'), left = XM_KINDS.l.books.filter(bk => !xaHas(bk) && !xaJob[bk]);
-  if(all){ all.disabled = !left.length; all.textContent = left.length ? tx('Download all ({0})', xaMB(left.reduce((n, bk) => n + XL_AUD[bk].s, 0))) : tx('All downloaded'); }
+  if(all){ all.disabled = !left.length; all.textContent = left.length ? tx('Download all audio ({0})', xaMB(left.reduce((n, bk) => n + XL_AUD[bk].s, 0))) : tx('All downloaded'); }
   if(XM_KIND === 'l' && examEl.classList.contains('on')) xmRender();
 }
 function xaForm(){
-  openForm(`<div class="fm-title">${tx('Test audio')}</div>
-    <p class="xa-p">${tx('Kept on this device, plays offline.')}</p>
+  openForm(`<div class="fm-title">${tx('Test resources')}</div>
+    <p class="xa-p">${tx('Kept on this device, works offline.')}</p>
+    <div id="xaPic">${xaPic()}</div>
+    <div class="xm-bk-h">${tx('AUDIO')}</div>
     <div id="xaList" class="xa-list">${xaRows()}</div>
     <div class="xm-parts"><button type="button" class="cf-btn cf-yes xa-wide" id="xaAll"></button>
     <button type="button" class="cf-btn xa-wide" id="xaPickB">${tx('Choose files from this device')}</button></div>
     <input type="file" id="xaPickI" accept=".m4a,audio/mp4,audio/*" multiple hidden>`);
   fmBox.classList.add('narrow'); xaPaint();
+  document.getElementById('xaPic').onclick = e => { const r = e.target.closest('[data-rsget]'); if(r) rsGet(r.dataset.rsget); };
   const box = document.getElementById('xaList');
   box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'); if(g) xaGet(g.dataset.xaget);
     if(d){   // as a reset: asked first, the words put in order; the list comes back after
