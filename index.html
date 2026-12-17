@@ -576,6 +576,7 @@
   .xm-bk-h{ margin:14px 0 2px; font-size:.78rem; font-weight:700; color:var(--sub); letter-spacing:.04em; }
   .xm-book{ display:flex; align-items:center; gap:12px; width:100%; padding:9px 2px; border:0; border-bottom:1px solid var(--border); background:transparent; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
   .xm-book:last-child{ border-bottom:0; }
+  .xm-book:disabled{ opacity:.45; cursor:default; }   .xm-cta:disabled, .xm-cta2:disabled{ opacity:.45; cursor:default; }
   .xm-book .ln-seal{ font-size:.9rem; }
   .xm-book.done .ln-seal{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .xm-book .xm-bt{ flex:1; min-width:0; }
@@ -662,7 +663,8 @@
   .xm-kind{ margin:14px 0 0; }   /* the switch: the same as in Settings (.seg) */
   .xl-note{ display:block; margin-top:4px; font-size:.75rem; color:var(--sub); }
   .xa-card{ display:flex; align-items:center; gap:12px; width:100%; margin:18px 0 0; padding:12px 14px; border-radius:16px; border:1px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
-  .xa-card span{ flex:1; min-width:0; }
+  .xa-card > span:first-child{ flex:1; min-width:0; }
+  .xa-card > .xa-ok{ flex:none; padding:0 10px; font-size:1.1rem; }
   .xa-card b{ display:block; font-size:.95rem; }
   .xa-card small{ display:block; color:var(--sub); font-size:.75rem; margin-top:2px; }
   .xa-card em{ flex:none; font-style:normal; padding:6px 13px; border-radius:999px; background:var(--accent); color:#fff; font-size:.78rem; font-weight:700; }
@@ -1577,27 +1579,40 @@ function inflateRawSync(src){
 
 // ---- heavy parts kept outside the page on the website (the mock tests' pictures, the Kai font, the bear's sheets), fetched when first
 // wanted and kept on the device (Cache Storage) so they work offline after. PARTS is null in the one-file build: everything is inside ----
-const PARTS = {"xmImg":"parts/xmImg.c0bcdd5a3a.json","xlImg":"parts/xlImg.cdf684bdc6.json"};
+const PARTS = {"xmImg":{"u":"parts/xmImg.c0bcdd5a3a.json","s":4516346},"xlImg":{"u":"parts/xlImg.cdf684bdc6.json","s":4906719}};
 const PART_HOME = 'https://xumude.github.io/mandarin/', PART_CACHE = 'tocfl-parts';
 const partMem = {};
-function partText(n){
-  if(partMem[n]) return partMem[n];
-  const rel = PARTS[n], urls = [];
+function partURLs(n){   // PARTS[n] = {u: its path, s: its size}: from this site, else from the app's home
+  const rel = PARTS[n].u, urls = [];
   if(/^https?:$/.test(location.protocol)) urls.push(new URL(rel, location.href).href);
   const home = PART_HOME + rel; if(!urls.includes(home)) urls.push(home);
+  return urls;
+}
+function partText(n, prog){   // prog(bytes so far) while it comes
+  if(partMem[n]) return partMem[n];
+  const urls = partURLs(n);
   return partMem[n] = (async () => {
     let c = null;
     try{ c = await caches.open(PART_CACHE); for(const u of urls){ const hit = await c.match(u); if(hit) return await hit.text(); } }catch(e){ c = null; }
     let err = null;
     for(const u of urls){
-      try{ const r = await fetch(u); if(!r.ok) throw new Error(r.status); if(c){ try{ await c.put(u, r.clone()); }catch(e){} } return await r.text(); }catch(e){ err = e; }
+      try{
+        let r = await fetch(u); if(!r.ok) throw new Error(r.status);
+        if(prog && r.body && r.body.getReader){
+          const rd = r.body.getReader(), bits = []; let got = 0;
+          for(;;){ const {done, value} = await rd.read(); if(done) break; bits.push(value); got += value.length; prog(got); }
+          r = new Response(new Blob(bits), {headers: {'Content-Type': 'application/json'}});
+        }
+        if(c){ try{ await c.put(u, r.clone()); }catch(e){} }
+        return await r.text();
+      }catch(e){ err = e; }
     }
     throw err;
   })().catch(e => { delete partMem[n]; throw e; });
 }
 const partJSON = n => partText(n).then(t => JSON.parse(t));
 if(PARTS) setTimeout(() => {   // the parts of an older page are let go
-  try{ caches.open(PART_CACHE).then(c => c.keys().then(ks => { const now = Object.values(PARTS); ks.forEach(r => { if(!now.some(p => r.url.endsWith('/' + p))) c.delete(r); }); })).catch(() => {}); }catch(e){}
+  try{ caches.open(PART_CACHE).then(c => c.keys().then(ks => { const now = Object.values(PARTS).map(p => p.u); ks.forEach(r => { if(!now.some(p => r.url.endsWith('/' + p))) c.delete(r); }); })).catch(() => {}); }catch(e){}
 }, 8000);
 
 const LEVELS = [
@@ -8425,7 +8440,7 @@ Object.assign(ID_TEXT, {"TOCFL reading test": "Ujian membaca TOCFL", "Mock tests
   "Which picture matches the sentence?": "Gambar mana yang sesuai dengan kalimat?", "Which sentence matches the picture?": "Kalimat mana yang sesuai dengan gambar?", "Which word fills the gap?": "Kata mana yang mengisi bagian kosong?", "Which phrase fills the gap?": "Frasa mana yang mengisi bagian kosong?",
   "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "TOCFL listening test": "Ujian mendengar TOCFL", "Listen": "Dengarkan", "What you heard": "Yang diperdengarkan",
   "For now the audio is read by your phone’s voice, from the test’s script.": "Untuk sementara audionya dibacakan suara HP dari naskah tes.", "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
-  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Loading the pictures…": "Memuat gambar soal…", "The pictures need an internet connection the first time": "Gambar soal perlu internet saat pertama kali dibuka", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Download the volumes you want. They stay on this device and work offline; an update of the app keeps them. A volume not downloaded is read by your phone’s voice.": "Download volume yang kamu mau. Tersimpan di perangkat ini dan bisa diputar offline; update aplikasi tidak menghapusnya. Volume yang belum diunduh dibacakan suara HP.", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device.": "Semua {0} volume tersimpan di perangkat ini.", "{0}/{1} volumes on this device, the rest read by your phone’s voice.": "{0}/{1} volume tersimpan, sisanya dibacakan suara HP.", "Manage": "Kelola", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "{0}/{1} volumes downloaded": "{0}/{1} volume terunduh", "Kept on this device, plays offline.": "Tersimpan di perangkat ini, bisa diputar offline.",
+  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Loading the pictures…": "Memuat gambar soal…", "The pictures need an internet connection the first time": "Gambar soal perlu internet saat pertama kali dibuka", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "Download all ({0})": "Download semua ({0})", "All downloaded": "Semua sudah terunduh", "Test audio": "Audio tes", "Download the volumes you want. They stay on this device and work offline; an update of the app keeps them. A volume not downloaded is read by your phone’s voice.": "Download volume yang kamu mau. Tersimpan di perangkat ini dan bisa diputar offline; update aplikasi tidak menghapusnya. Volume yang belum diunduh dibacakan suara HP.", "Choose files from this device": "Pilih file dari perangkat", "All {0} volumes on this device.": "Semua {0} volume tersimpan di perangkat ini.", "{0}/{1} volumes on this device, the rest read by your phone’s voice.": "{0}/{1} volume tersimpan, sisanya dibacakan suara HP.", "Manage": "Kelola", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "The questions’ pictures, {0}. Needed before a test can start.": "Gambar soal, {0}. Perlu diunduh sebelum mulai tes.", "Download the questions’ pictures first, in Manage.": "Unduh dulu gambar soal di Kelola.", "The questions’ pictures": "Gambar soal", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "{0}/{1} volumes downloaded": "{0}/{1} volume terunduh", "Kept on this device, plays offline.": "Tersimpan di perangkat ini, bisa diputar offline.",
   "TOCFL mock test": "Latihan ujian TOCFL", "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
@@ -8447,12 +8462,37 @@ function xmImgReady(kind){   // on the website the pictures (reading's, listenin
   if(!PARTS || !PARTS[n] || xmImgHas[n]) return Promise.resolve();
   return partJSON(n).then(o => { Object.assign(XM_IMG, o); xmImgHas[n] = true; });
 }
-function xmNeedImg(fn){
+// the test's resources (its pictures): downloaded once from the panel's card before any test can start; kept in Cache Storage
+const rsOK = {}, rsJob = {};
+const rsPart = kind => { const n = kind === 'l' ? 'xlImg' : 'xmImg'; return PARTS && PARTS[n] ? n : null; };
+const rsReady = kind => { const n = rsPart(kind); return !n || !!(rsOK[n] || xmImgHas[n]); };
+function rsScan(){
+  if(!PARTS) return;
+  Promise.all(['xmImg', 'xlImg'].filter(n => PARTS[n]).map(async n => {
+    try{ const c = await caches.open(PART_CACHE); for(const u of partURLs(n)) if(await c.match(u)){ rsOK[n] = true; break; } }catch(e){}
+  })).then(() => { if(examEl.classList.contains('on')) xmRender(); xaPaint(); });
+}
+function rsBar(n){ const j = rsJob[n]; document.querySelectorAll(`[data-rsj="${n}"] u`).forEach(u => { u.style.width = Math.min(100, j.got / PARTS[n].s * 100) + '%'; }); }
+function rsGet(n){
+  if(rsJob[n] || rsOK[n] || xmImgHas[n]) return;
+  rsJob[n] = {got: 0}; xmRender(); xaPaint();
+  partText(n, got => { if(rsJob[n]){ rsJob[n].got = got; rsBar(n); } }).then(t => { xmImgIn(); Object.assign(XM_IMG, JSON.parse(t)); xmImgHas[n] = rsOK[n] = true; },
+    () => toast(tx('Download failed. Check your connection and try again.'))).then(() => { delete rsJob[n]; xmRender(); xaPaint(); });
+}
+function rsCard(){   // reading's card; listening's is the audio card, with the pictures in its list
+  const n = rsPart('r'); if(!n) return '';
+  const j = rsJob[n], ok = rsReady('r');
+  const sub = ok ? tx('Ready, works offline.') : tx('The questions’ pictures, {0}. Needed before a test can start.', xaMB(PARTS[n].s));
+  const act = j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : ok ? '<span class="xa-ok">✓</span>' : `<em>${tx('Download')}</em>`;
+  return ok || j ? `<div class="xa-card"><span><b>${tx('Test resources')}</b><small>${sub}</small></span>${act}</div>`
+    : `<button type="button" class="xa-card" data-rsget="${n}"><span><b>${tx('Test resources')}</b><small>${sub}</small></span>${act}</button>`;
+}
+function xmNeedImg(fn){   // a test starts once its pictures are here (in memory, or read from the device first)
   return (...a) => {
     const n = XM_KIND === 'l' ? 'xlImg' : 'xmImg';
     if(!PARTS || !PARTS[n] || xmImgHas[n]) return fn(...a);
-    toast(tx('Loading the pictures…'));
-    xmImgReady().then(() => fn(...a), () => toast(tx('The pictures need an internet connection the first time')));
+    if(!rsOK[n]){ toast(tx('Download the test resources first')); return; }
+    xmImgReady().then(() => fn(...a), () => toast(tx('Download the test resources first')));
   };
 }
 // an item: [n, part, question, options, group id, picture, answer, explanation (Indonesian), explanation (English)]
@@ -8548,7 +8588,7 @@ const examEl = document.getElementById('exam'), xmWrap = document.getElementById
 const xmClock = ms => `${Math.floor(ms / 60e3)}:${String(Math.floor(ms / 1e3) % 60).padStart(2, '0')}`;
 function xaCard(){
   const n = XM_KINDS.l.books.filter(xaHas).length, all = XM_KINDS.l.books.length;
-  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test audio')}</b><small>${n === all ? tx('All {0} volumes on this device.', all) : tx('{0}/{1} volumes on this device, the rest read by your phone’s voice.', n, all)}</small></span><em>${tx('Manage')}</em></button>`;
+  return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test audio')}</b><small>${!rsReady('l') ? tx('Download the questions’ pictures first, in Manage.') : n === all ? tx('All {0} volumes on this device.', all) : tx('{0}/{1} volumes on this device, the rest read by your phone’s voice.', n, all)}</small></span><em>${tx('Manage')}</em></button>`;
 }
 function xmRender(){
   const s = xmLoad(), saved = xmRunLoad();
@@ -8556,26 +8596,29 @@ function xmRender(){
   const books = band => XM_BOOKS.filter(b => b[0] === band).map(bk => {
     const p = s.p[bk] || {}, its = XM_DATA_K[bk].i, done = its.filter(it => p[it[0]] != null).length, right = its.filter(it => p[it[0]] === it[6]).length;
     const go = done === its.length ? `<span class="xm-pill done">✓ ${right}/${its.length}</span>` : `<span class="xm-pill">${tx('Start')}</span>`;
-    return `<button type="button" class="xm-book${done === its.length ? ' done' : ''}" data-bk="${bk}"><span class="ln-seal">V${bk[1]}</span><span class="xm-bt"><b>${tx('Vol. {0}', bk[1])}</b><i><u style="width:${done / its.length * 100}%"></u></i><small>${done ? tx('{0}/{1} done · {2} right', done, its.length, right) : tx('{0} questions', its.length)}</small></span>${go}</button>`;
+    return `<button type="button" class="xm-book${done === its.length ? ' done' : ''}" data-bk="${bk}"${off}><span class="ln-seal">V${bk[1]}</span><span class="xm-bt"><b>${tx('Vol. {0}', bk[1])}</b><i><u style="width:${done / its.length * 100}%"></u></i><small>${done ? tx('{0}/{1} done · {2} right', done, its.length, right) : tx('{0} questions', its.length)}</small></span>${go}</button>`;
   }).join('');
   const sim = saved
     ? `<button type="button" class="cf-btn cf-yes xm-cta" data-resume="1">${tx('Continue the test')}<small>${tx('{0}/{1} answered · {2} left', saved.resp.length, XM_SIM_N, xmClock(saved.left))}</small></button>
        <button type="button" class="cf-btn xm-cta2" data-sim="1">${tx('Start a new test')}</button>`
     : `<button type="button" class="cf-btn cf-yes xm-cta" data-sim="1">${tx('Start the test')}</button>`;
+  const simH = rsReady(XM_KIND) ? sim : sim.replace(/data-(sim|resume)="1"/g, m => m + ' disabled');
   const LI = XM_KIND === 'l', sec = (h, b) => b ? `<div class="xm-bk-h">${h}</div>${b}` : '';
+  const off = rsReady(XM_KIND) ? '' : ' disabled';   // no test until its resources are downloaded
   xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL mock test')} <span lang="zh-TW">模擬測驗</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
-    <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : ''}
+    <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : rsCard()}
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: the explanations come at the end, with your score (0–700) and level.')}</p></div></div>
       <div class="xm-chips"><span>⏱ ${XM_SIM_MIN} ${tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
-      ${sim}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
+      ${simH}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">2</span><div><h3>${tx('Practice with explanations')}</h3><p>${tx('Pick a volume. Answer one question at a time; the explanation comes right after.')}</p></div></div>
       ${sec('NOVICE · N1–N2', books('N'))}${sec('BAND A · A1–A2', books('A'))}${sec('BAND B · B1–B2', books('B'))}</div>
     <div class="xm-note">TOCFL ${LI ? 'Listening' : 'Reading'} Mock Test · 國家華語測驗推動工作委員會 (SC-TOP)</div>`;
 }
 xmWrap.addEventListener('click', e => {
   const kb = e.target.closest('[data-kind]');
-  if(kb){ if(kb.dataset.kind !== XM_KIND){ xmUseKind(kb.dataset.kind); try{ localStorage.setItem(XM_KIND_LS, XM_KIND); }catch(e2){} xmRender(); xmImgReady().catch(() => {}); } return; }
+  if(kb){ if(kb.dataset.kind !== XM_KIND){ xmUseKind(kb.dataset.kind); try{ localStorage.setItem(XM_KIND_LS, XM_KIND); }catch(e2){} xmRender(); } return; }
   if(e.target.closest('[data-aud]')){ xaForm(); return; }
+  const rg = e.target.closest('[data-rsget]'); if(rg){ rsGet(rg.dataset.rsget); return; }
   if(e.target.closest('[data-resume]')){ xmResumeSim(); return; }
   const sb = e.target.closest('[data-sim]');
   if(sb){
@@ -8849,7 +8892,9 @@ function xaPlay(bk, it, onlyQ){   // the passage (first question of a group, or 
 }
 function xaBar(bk){ const u = document.querySelector(`[data-xaj="${bk}"] u`), j = xaJob[bk]; if(u && j) u.style.width = Math.min(100, j.got / j.all * 100) + '%'; }
 function xaRows(){
-  return XM_KINDS.l.books.map(bk => {
+  const n = rsPart('l'), j = n && rsJob[n];
+  const pic = n ? `<div class="xa-row"><span class="xa-n"><b>${tx('Test resources')}</b><small>${tx('The questions’ pictures')} · ${xaMB(PARTS[n].s)}</small></span>${j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : rsReady('l') ? '<span class="xa-ok">✓</span>' : `<button type="button" class="xa-b" data-rsget="${n}">${tx('Download')}</button>`}</div>` : '';
+  return pic + XM_KINDS.l.books.map(bk => {
     const a = XL_AUD[bk], j = xaJob[bk], have = xaHas(bk);
     const act = j ? `<span class="xa-pg" data-xaj="${bk}"><u style="width:${j.got / j.all * 100}%"></u></span>`
       : have ? `<span class="xa-ok">✓</span><button type="button" class="xa-b del" data-xadel="${bk}">${tx('Delete')}</button>`
@@ -8872,7 +8917,7 @@ function xaForm(){
     <input type="file" id="xaPickI" accept=".m4a,audio/mp4,audio/*" multiple hidden>`);
   fmBox.classList.add('narrow'); xaPaint();
   const box = document.getElementById('xaList');
-  box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'); if(g) xaGet(g.dataset.xaget);
+  box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'), r = e.target.closest('[data-rsget]'); if(r) rsGet(r.dataset.rsget); if(g) xaGet(g.dataset.xaget);
     if(d){   // as a reset: asked first, the words put in order; the list comes back after
       const bk = d.dataset.xadel; closeForm();
       askConfirm(tx('Delete the audio of {0}?', xmBookName(bk)), tx('It is removed from this device. You can download it again later.'), tx('Delete'), true, LN_RESET_CODE).then(y => { if(y) xaDrop(bk); xaForm(); });
@@ -9129,7 +9174,8 @@ function xmSettle(open){
   if(xmRun.classList.contains('on')) xmRun.setAttribute('aria-hidden', open ? 'false' : 'true');   // a practice open: hidden with the panel
   xmAnimT = setTimeout(() => { examEl.classList.remove('anim'); lnShade.classList.remove('anim'); xmRun.classList.remove('anim'); if(!open) xmSetPos(0); else lnStill(examEl); }, 360);
 }
-function openExam(){ if(!examEl.classList.contains('on') && xmPos === 0) xmShowPanel(); xmSettle(true); lnHint('xback'); xmImgReady().catch(() => {}); }   // the pictures fetched while the panel is read
+function openExam(){ if(!examEl.classList.contains('on') && xmPos === 0) xmShowPanel(); xmSettle(true); lnHint('xback'); }
+rsScan();
 xmStartPractice = xmNeedImg(xmStartPractice); xmStartSim = xmNeedImg(xmStartSim); xmResumeSim = xmNeedImg(xmResumeSim);
 function closeExam(){ xmSettle(false); }
 // a lesson tapped: its words (a review / test: what it is), then Start
