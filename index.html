@@ -8438,7 +8438,7 @@ Object.assign(ID_TEXT, { "Mock tests from SC-TOP, with explanations": "Soal lati
   "Which picture matches the sentence?": "Gambar mana yang sesuai dengan kalimat?", "Which sentence matches the picture?": "Kalimat mana yang sesuai dengan gambar?", "Which word fills the gap?": "Kata mana yang mengisi bagian kosong?", "Which phrase fills the gap?": "Frasa mana yang mengisi bagian kosong?",
   "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "What you heard": "Yang diperdengarkan",
   "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
-  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "All downloaded": "Semua sudah terunduh", "Choose files from this device": "Pilih file dari perangkat", "Manage": "Kelola", "Images not downloaded yet.": "Gambar soal belum diunduh.", "Images ready, {0}/{1} audio downloaded.": "Gambar soal siap, {0}/{1} audio terunduh.", "{0}/{1} audio downloaded.": "{0}/{1} audio terunduh.", "AUDIO": "AUDIO", "Question images": "Gambar soal", "IMAGES": "GAMBAR", "Download all audio ({0})": "Download semua audio ({0})", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "Question images, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, works offline.": "Tersimpan di perangkat ini, bisa dipakai offline.",
+  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "All downloaded": "Semua sudah terunduh", "Choose files from this device": "Pilih file dari perangkat", "Manage": "Kelola", "Images not downloaded yet.": "Gambar soal belum diunduh.", "Images ready, {0}/{1} audio downloaded.": "Gambar soal siap, {0}/{1} audio terunduh.", "{0}/{1} audio downloaded.": "{0}/{1} audio terunduh.", "Question images": "Gambar soal", "Download all audio ({0})": "Download semua audio ({0})", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "Question images, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, works offline.": "Tersimpan di perangkat ini, bisa dipakai offline.",
   "TOCFL mock test": "Latihan ujian TOCFL", "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
@@ -8891,7 +8891,7 @@ function xaPlay(bk, it, onlyQ){   // the passage (first question of a group, or 
 }
 function xaBar(bk){ const u = document.querySelector(`[data-xaj="${bk}"] u`), j = xaJob[bk]; if(u && j) u.style.width = Math.min(100, j.got / j.all * 100) + '%'; }
 function xaRows(){
-  return XM_KINDS.l.books.map(bk => {
+  return xaPic() + XM_KINDS.l.books.map(bk => {
     const a = XL_AUD[bk], j = xaJob[bk], have = xaHas(bk);
     const act = j ? `<span class="xa-pg" data-xaj="${bk}"><u style="width:${j.got / j.all * 100}%"></u></span>`
       : have ? `<span class="xa-ok">✓</span><button type="button" class="xa-b del" data-xadel="${bk}">${tx('Delete')}</button>`
@@ -8899,15 +8899,14 @@ function xaRows(){
     return `<div class="xa-row"><span class="xa-n"><b>${esc(xmBookName(bk))}</b><small>${xaMB(a.s)}</small></span>${act}</div>`;
   }).join('');
 }
-function xaPic(){   // the dialog's first part: the question images (needed before a test starts)
+function xaPic(){   // the list's first row: the question images (needed before a test starts)
   const n = rsPart('l'); if(!n) return '';
   const j = rsJob[n], ok = rsReady('l');
   const act = j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : ok ? '<span class="xa-ok">✓</span>' : `<button type="button" class="xa-b" data-rsget="${n}">${tx('Download')}</button>`;
-  return `<div class="xm-bk-h">${tx('IMAGES')}</div><div class="xa-list"><div class="xa-row"><span class="xa-n"><b>${tx('Question images')}</b><small>${xaMB(PARTS[n].s)}</small></span>${act}</div></div>`;   // a row as the audio's, under its own heading
+  return `<div class="xa-row"><span class="xa-n"><b>${tx('Question images')}</b><small>${xaMB(PARTS[n].s)}</small></span>${act}</div>`;   // the list's first row
 }
 function xaPaint(){
   const l = document.getElementById('xaList'); if(l) l.innerHTML = xaRows();
-  const pc = document.getElementById('xaPic'); if(pc) pc.innerHTML = xaPic();
   const all = document.getElementById('xaAll'), left = XM_KINDS.l.books.filter(bk => !xaHas(bk) && !xaJob[bk]);
   if(all){ all.disabled = !left.length; all.textContent = left.length ? tx('Download all audio ({0})', xaMB(left.reduce((n, bk) => n + XL_AUD[bk].s, 0))) : tx('All downloaded'); }
   if(XM_KIND === 'l' && examEl.classList.contains('on')) xmRender();
@@ -8915,16 +8914,13 @@ function xaPaint(){
 function xaForm(){
   openForm(`<div class="fm-title">${tx('Test resources')}</div>
     <p class="xa-p">${tx('Kept on this device, works offline.')}</p>
-    <div id="xaPic">${xaPic()}</div>
-    <div class="xm-bk-h">${tx('AUDIO')}</div>
     <div id="xaList" class="xa-list">${xaRows()}</div>
     <div class="xm-parts"><button type="button" class="cf-btn cf-yes xa-wide" id="xaAll"></button>
     <button type="button" class="cf-btn xa-wide" id="xaPickB">${tx('Choose files from this device')}</button></div>
     <input type="file" id="xaPickI" accept=".m4a,audio/mp4,audio/*" multiple hidden>`);
   fmBox.classList.add('narrow'); xaPaint();
-  document.getElementById('xaPic').onclick = e => { const r = e.target.closest('[data-rsget]'); if(r) rsGet(r.dataset.rsget); };
   const box = document.getElementById('xaList');
-  box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'); if(g) xaGet(g.dataset.xaget);
+  box.onclick = e => { const g = e.target.closest('[data-xaget]'), d = e.target.closest('[data-xadel]'), r = e.target.closest('[data-rsget]'); if(r) rsGet(r.dataset.rsget); if(g) xaGet(g.dataset.xaget);
     if(d){   // as a reset: asked first, the words put in order; the list comes back after
       const bk = d.dataset.xadel; closeForm();
       askConfirm(tx('Delete the audio of {0}?', xmBookName(bk)), tx('It is removed from this device. You can download it again later.'), tx('Delete'), true, LN_RESET_CODE).then(y => { if(y) xaDrop(bk); xaForm(); });
