@@ -4471,7 +4471,7 @@ function openShapeDialog(r){
   const L = LANG === 'id' ? 0 : 1, gl = p => (CHAR_F.g[p] || [])[L] || '';
   const row = ([c, syl, m]) => {
     const f = CHAR_F.c[c], ps = f ? [...f[0]] : [], col = syl ? ` style="color:${tv(toneOf(syl))}"` : '';
-    const sum = ps.length > 1 || (ps.length && f[1] !== '-') ? '<span class="cf-o">=</span>' + ps.map((p, i) => `<span class="cf-p"><b>${esc(p)}</b><small>${(CHAR_F.g[p] || [])[2] ? `<span class="cf-py" style="color:${tv(toneOf(CHAR_F.g[p][2]))}">${esc(CHAR_F.g[p][2])}</span> ` : ''}${esc(gl(p))}</small>${f[1][i] !== '-' ? cfTag(f[1][i]) : ''}</span>`).join('<span class="cf-o">+</span>') : '';
+    const sum = ps.length > 1 || (ps.length && f[1] !== '-') ? '<span class="cf-o">=</span>' + ps.map((p, i) => `<span class="cf-p"><b${(CHAR_F.g[p] || [])[2] ? ` style="color:${tv(toneOf(CHAR_F.g[p][2]))}"` : ''}>${esc(p)}</b><small>${(CHAR_F.g[p] || [])[2] ? `<span class="cf-py" style="color:${tv(toneOf(CHAR_F.g[p][2]))}">${esc(CHAR_F.g[p][2])}</span> ` : ''}${esc(gl(p))}</small>${f[1][i] !== '-' ? cfTag(f[1][i]) : ''}</span>`).join('<span class="cf-o">+</span>') : '';
     const snd = f && f[4] ? esc(f[4]) + (f[5] ? ` <span style="color:${tv(toneOf(f[5]))}">${esc(f[5])}</span>` : '') : '';   // pinyin in its tone's colour, as everywhere
     const hint = !f ? tx('No notes on this character yet')
       : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
