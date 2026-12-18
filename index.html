@@ -1154,13 +1154,10 @@
   .cf-p small{ font-size:.68rem; color:var(--sub); line-height:1.25; text-align:center; max-width:7.5rem; }
   .cf-o{ font-size:1.2rem; line-height:2.2rem; color:var(--sub); }
   .cf-py{ font-size:.72rem; line-height:1.3; }
-  .cf-box{ display:flex; flex-direction:column; align-items:center; padding:2px 8px 3px; border:1.5px solid transparent; border-radius:10px; margin-bottom:3px; }
-  .cf-key{ display:inline-flex; align-items:center; gap:5px; letter-spacing:0; text-transform:none; font-size:.72rem; }
-  .cf-kb{ display:inline-block; width:13px; height:11px; border:1.5px solid rgba(127,127,127,.7); border-radius:3px; }
-  .cf-kb.s{ border-style:dashed; margin-left:8px; }
-  .cf-box.m{ border-color:rgba(127,127,127,.55); }
-  .cf-box.s{ border-color:rgba(127,127,127,.55); border-style:dashed; }
-  .cf-o{ align-self:flex-start; margin-top:6px; }
+  .cf-mb{ border:1.5px solid transparent; border-radius:8px; padding:1px 6px; margin-top:3px; }
+  .cf-mb.m{ border-color:rgba(127,127,127,.55); }
+  .cf-mb.s{ border-color:rgba(127,127,127,.55); border-style:dashed; }
+  .cf-list{ font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif; }   /* one typeface: the Kai one lacks most parts (糸, 囪) */
   .cf-hint{ font-size:.76rem; line-height:1.4; color:var(--sub); margin-top:6px; }
   #formBox.ch-dlg{ display:flex; flex-direction:column; overflow:hidden; }
   #formBox.ch-dlg .ch-list{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
@@ -4467,9 +4464,10 @@ function charsDialog(rows, head){   // head: HTML shown above the list (the sent
 // the sound, and a line to remember it by (a character met twice, as in 媽媽, once)
 // ⓘ on a card: how each character of the word is built, as a sum: 問 = 門 + 口, each part with its meaning under it and a small
 // then a line to remember it by (a character met twice, as in 媽媽, once). One column a character or part: it, its pinyin, its meaning, top to bottom, in its tone's colour
-// A part's character and pinyin sit in a box: solid if it gives the meaning, dashed if it gives the sound (only roughly: 門 mén in 問 wèn)
+// A part's meaning sits in a small box: solid if the part gives the meaning, dashed if it gives the sound (only roughly: 門 mén in 問 wèn).
+// Every column has the same three rows (a missing pinyin keeps its row), so the characters, pinyin and meanings line up.
 const cfCol = (z, py, m, k) => { const col = py ? ` style="color:${tv(toneOf(py))}"` : '';
-  return `<span class="cf-p"><span class="cf-box${k ? ' ' + k : ''}"><b${col}>${esc(z)}</b>${py ? `<span class="cf-py"${col}>${esc(py)}</span>` : ''}</span>${m ? `<small>${esc(m)}</small>` : ''}</span>`; };
+  return `<span class="cf-p"><b${col}>${esc(z)}</b><span class="cf-py"${col}>${py ? esc(py) : '&nbsp;'}</span><small class="cf-mb${k && k !== '-' ? ' ' + k : ''}">${m ? esc(m) : '&nbsp;'}</small></span>`; };
 function openShapeDialog(r){
   const word = fullWord(r[0]), toks = pyOf(r).split(' / ')[0].split(' '), seen = new Set(), rows = [];
   const cm = charRows(r[0], r[1]) || [];   // each character's meaning in this word (CHAR_M); a one-character word: the card's meaning
@@ -4486,7 +4484,7 @@ function openShapeDialog(r){
       : esc(f[3 + L] || '');
     return `<div class="cf-row"><div class="cf-sum">${cfCol(c, syl, m)}${sum}</div>${hint ? `<div class="cf-hint">${hint}</div>` : ''}</div>`;
   };
-  openForm(`<div class="cf-lab"><span>${tx('Character shape')}</span><span class="cf-key"><i class="cf-kb m"></i>${tx('meaning')}<i class="cf-kb s"></i>${tx('sound')}</span></div><div class="ch-list cf-list">${rows.map(row).join('')}</div>`);   // closes with ✕ or a tap outside
+  openForm(`<div class="cf-lab">${tx('Character shape')}</div><div class="ch-list cf-list">${rows.map(row).join('')}</div>`);   // closes with ✕ or a tap outside
   fmBox.classList.add('narrow', 'ch-dlg');
 }
 function openCharsDialog(r){
@@ -8487,7 +8485,7 @@ Object.assign(ID_TEXT, { "Mock tests from SC-TOP, with explanations": "Soal lati
   "Which picture matches the sentence?": "Gambar mana yang sesuai dengan kalimat?", "Which sentence matches the picture?": "Kalimat mana yang sesuai dengan gambar?", "Which word fills the gap?": "Kata mana yang mengisi bagian kosong?", "Which phrase fills the gap?": "Frasa mana yang mengisi bagian kosong?",
   "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "What you heard": "Yang diperdengarkan",
   "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
-  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "All downloaded": "Semua sudah terunduh", "Choose files from this device": "Pilih file dari perangkat", "Manage": "Kelola", "Reading text": "Teks bacaan", "Character shape": "Bentuk hanzi", "meaning": "makna", "sound": "bunyi", "No notes on this character yet": "Belum ada catatan untuk hanzi ini", "{0} gives the meaning, {1} gives the sound": "{0} memberi makna, {1} memberi bunyi", "{0} gives the meaning": "{0} memberi makna", "{0} gives the sound": "{0} memberi bunyi", "Delete the question images?": "Hapus gambar soal?", "They are removed from this device. Tests can start again once they are downloaded.": "Gambar soal dihapus dari perangkat ini. Tes bisa dimulai lagi setelah diunduh ulang.", "Images not downloaded yet.": "Gambar soal belum diunduh.", "Images ready, {0}/{1} audio downloaded.": "Gambar soal siap, {0}/{1} audio terunduh.", "{0}/{1} audio downloaded.": "{0}/{1} audio terunduh.", "Question images": "Gambar soal", "Download all audio ({0})": "Download semua audio ({0})", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "Question images, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, works offline.": "Tersimpan di perangkat ini, bisa dipakai offline.",
+  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "All downloaded": "Semua sudah terunduh", "Choose files from this device": "Pilih file dari perangkat", "Manage": "Kelola", "Reading text": "Teks bacaan", "Character shape": "Bentuk hanzi", "No notes on this character yet": "Belum ada catatan untuk hanzi ini", "{0} gives the meaning, {1} gives the sound": "{0} memberi makna, {1} memberi bunyi", "{0} gives the meaning": "{0} memberi makna", "{0} gives the sound": "{0} memberi bunyi", "Delete the question images?": "Hapus gambar soal?", "They are removed from this device. Tests can start again once they are downloaded.": "Gambar soal dihapus dari perangkat ini. Tes bisa dimulai lagi setelah diunduh ulang.", "Images not downloaded yet.": "Gambar soal belum diunduh.", "Images ready, {0}/{1} audio downloaded.": "Gambar soal siap, {0}/{1} audio terunduh.", "{0}/{1} audio downloaded.": "{0}/{1} audio terunduh.", "Question images": "Gambar soal", "Download all audio ({0})": "Download semua audio ({0})", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "Question images, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, works offline.": "Tersimpan di perangkat ini, bisa dipakai offline.",
   "TOCFL mock test": "Latihan ujian TOCFL", "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
