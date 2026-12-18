@@ -4480,9 +4480,8 @@ function openShapeDialog(r){
     return `<div class="cf-row"><div class="cf-head">${syl ? `<b${col}>${esc(syl)}</b>` : ''}${syl && m ? ' · ' : ''}${esc(m)}</div>`
       + `<div class="cf-sum"><span class="cf-p"><b${col}>${esc(c)}</b></span>${sum}</div>${hint ? `<div class="cf-hint">${hint}</div>` : ''}</div>`;
   };
-  openForm(`<div class="cf-lab">${tx('Character shape')}</div><div class="ch-list cf-list">${rows.map(row).join('')}</div><div class="ch-tones">${toneKeyHTML()}</div>`);   // closes with ✕ or a tap outside; the tone key stays at the bottom
+  openForm(`<div class="cf-lab">${tx('Character shape')}</div><div class="ch-list cf-list">${rows.map(row).join('')}</div>`);   // closes with ✕ or a tap outside
   fmBox.classList.add('narrow', 'ch-dlg');
-  fitTones(fmBox.querySelector('.ch-tones'));
 }
 function openCharsDialog(r){
   const rows = charRows(r[0], r[1]), shown = pyOf(r).split(' / ')[0].split(' ');   // meanings by the dictionary syllable, shown as said
