@@ -1154,9 +1154,8 @@
   .cf-p small{ font-size:.68rem; color:var(--sub); line-height:1.25; text-align:center; max-width:7.5rem; }
   .cf-o{ font-size:1.2rem; line-height:2.2rem; color:var(--sub); }
   .cf-py{ font-size:.72rem; line-height:1.3; }
-  .cf-mb{ border:1.5px solid transparent; border-radius:8px; padding:1px 6px; margin-top:3px; }
-  .cf-mb.m{ border-color:rgba(127,127,127,.55); }
-  .cf-mb.s{ border-color:rgba(127,127,127,.55); border-style:dashed; }
+  .cf-mb{ border:1.5px solid rgba(127,127,127,.55); border-radius:8px; padding:1px 6px; margin-top:3px; }
+  .cf-mb.e{ border-color:transparent; }   /* no meaning: its row kept, no empty box */
   .cf-list{ font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif; }   /* one typeface: the Kai one lacks most parts (糸, 囪) */
   .cf-hint{ font-size:.76rem; line-height:1.4; color:var(--sub); margin-top:6px; }
   #formBox.ch-dlg{ display:flex; flex-direction:column; overflow:hidden; }
@@ -4464,10 +4463,10 @@ function charsDialog(rows, head){   // head: HTML shown above the list (the sent
 // the sound, and a line to remember it by (a character met twice, as in 媽媽, once)
 // ⓘ on a card: how each character of the word is built, as a sum: 問 = 門 + 口, each part with its meaning under it and a small
 // then a line to remember it by (a character met twice, as in 媽媽, once). One column a character or part: it, its pinyin, its meaning, top to bottom, in its tone's colour
-// A part's meaning sits in a small box: solid if the part gives the meaning, dashed if it gives the sound (only roughly: 門 mén in 問 wèn).
-// Every column has the same three rows (a missing pinyin keeps its row), so the characters, pinyin and meanings line up.
-const cfCol = (z, py, m, k) => { const col = py ? ` style="color:${tv(toneOf(py))}"` : '';
-  return `<span class="cf-p"><b${col}>${esc(z)}</b><span class="cf-py"${col}>${py ? esc(py) : '&nbsp;'}</span><small class="cf-mb${k && k !== '-' ? ' ' + k : ''}">${m ? esc(m) : '&nbsp;'}</small></span>`; };
+// Every column (the word's character and each part) has the same three rows, its meaning in a small box (a missing pinyin keeps
+// its row), so the characters, pinyin and meanings line up.
+const cfCol = (z, py, m) => { const col = py ? ` style="color:${tv(toneOf(py))}"` : '';
+  return `<span class="cf-p"><b${col}>${esc(z)}</b><span class="cf-py"${col}>${py ? esc(py) : '&nbsp;'}</span><small class="cf-mb${m ? '' : ' e'}">${m ? esc(m) : '&nbsp;'}</small></span>`; };
 function openShapeDialog(r){
   const word = fullWord(r[0]), toks = pyOf(r).split(' / ')[0].split(' '), seen = new Set(), rows = [];
   const cm = charRows(r[0], r[1]) || [];   // each character's meaning in this word (CHAR_M); a one-character word: the card's meaning
@@ -4477,7 +4476,7 @@ function openShapeDialog(r){
   const L = LANG === 'id' ? 0 : 1, gl = p => (CHAR_F.g[p] || [])[L] || '';
   const row = ([c, syl, m]) => {
     const f = CHAR_F.c[c], ps = f ? [...f[0]] : [];
-    const sum = ps.length > 1 || (ps.length && f[1] !== '-') ? '<span class="cf-o">=</span>' + ps.map((p, i) => cfCol(p, (CHAR_F.g[p] || [])[2] || '', gl(p), f[1][i])).join('<span class="cf-o">+</span>') : '';
+    const sum = ps.length > 1 || (ps.length && f[1] !== '-') ? '<span class="cf-o">=</span>' + ps.map((p, i) => cfCol(p, (CHAR_F.g[p] || [])[2] || '', gl(p))).join('<span class="cf-o">+</span>') : '';
     const snd = f && f[4] ? esc(f[4]) + (f[5] ? ` <span style="color:${tv(toneOf(f[5]))}">${esc(f[5])}</span>` : '') : '';   // pinyin in its tone's colour, as everywhere
     const hint = !f ? tx('No notes on this character yet')
       : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
