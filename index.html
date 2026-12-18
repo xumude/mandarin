@@ -1145,8 +1145,6 @@
   .ch-list{ display:flex; flex-direction:column; gap:14px; margin:0; }
   /* ⓘ on a card: each character's parts (chips: the part, its meaning, makna / bunyi) and a line to remember it by */
   .cf-lab{ display:flex; align-items:center; gap:14px; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--sub); margin:2px 30px 6px 0; text-align:left; }
-  .cf-key{ display:inline-flex; align-items:center; letter-spacing:0; text-transform:none; font-size:.74rem; }
-  .cf-key .cf-bd + .cf-bd, .cf-key .cf-bd:last-of-type{ margin-left:10px; }
   .cf-list{ gap:0; }
   .cf-row{ padding:12px 0; border-top:1px solid rgba(127,127,127,.2); text-align:left; }
   .cf-row:first-child{ border-top:0; padding-top:6px; }
@@ -1155,9 +1153,9 @@
   .cf-sum{ display:flex; align-items:flex-start; flex-wrap:wrap; column-gap:8px; row-gap:4px; }
   .cf-p{ display:flex; flex-direction:column; align-items:center; min-width:2rem; }
   .cf-p b{ font-weight:400; font-size:1.8rem; line-height:2.2rem; }
-  .cf-p small{ display:inline-flex; align-items:center; gap:3px; font-size:.68rem; color:var(--sub); white-space:nowrap; line-height:1.2; }
+  .cf-p small{ font-size:.68rem; color:var(--sub); white-space:nowrap; line-height:1.2; }
   .cf-o{ font-size:1.2rem; line-height:2.2rem; color:var(--sub); }
-  .cf-bd{ display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; flex:none; border:1px solid currentColor; border-radius:50%; font-style:normal; font-size:.56rem; line-height:1; color:var(--sub); margin-right:3px; }
+  .cf-tag{ font-style:normal; font-size:.6rem; line-height:1.4; color:var(--sub); border:1px solid rgba(127,127,127,.4); border-radius:999px; padding:0 6px; margin-top:3px; }
   .cf-hint{ font-size:.76rem; line-height:1.4; color:var(--sub); margin-top:6px; }
   #formBox.ch-dlg{ display:flex; flex-direction:column; overflow:hidden; }
   #formBox.ch-dlg .ch-list{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
@@ -4463,8 +4461,8 @@ function charsDialog(rows, head){   // head: HTML shown above the list (the sent
 // ⓘ on a card: how each character of the word is built: its parts with their meaning, which one gives the meaning and which
 // the sound, and a line to remember it by (a character met twice, as in 媽媽, once)
 // ⓘ on a card: how each character of the word is built, as a sum: 問 = 門 + 口, each part with its meaning under it and a small
-// 義 (gives the meaning) or 音 (gives the sound) in a ring before it, then a line to remember it by (a character met twice, as in 媽媽, once)
-const cfBadge = k => `<i class="cf-bd" title="${tx(k === 'm' ? 'meaning' : 'sound')}">${k === 'm' ? '義' : '音'}</i>`;
+// a small "makna" (gives the meaning) or "bunyi" (gives the sound) label under that, then a line to remember it by (a character met twice, as in 媽媽, once)
+const cfTag = k => `<em class="cf-tag">${tx(k === 'm' ? 'meaning' : 'sound')}</em>`;
 function openShapeDialog(r){
   const word = fullWord(r[0]), toks = pyOf(r).split(' / ')[0].split(' '), seen = new Set(), rows = [];
   const cm = charRows(r[0], r[1]) || [];   // each character's meaning in this word (CHAR_M); a one-character word: the card's meaning
@@ -4474,7 +4472,7 @@ function openShapeDialog(r){
   const L = LANG === 'id' ? 0 : 1, gl = p => (CHAR_F.g[p] || [])[L] || '';
   const row = ([c, syl, m]) => {
     const f = CHAR_F.c[c], ps = f ? [...f[0]] : [], col = syl ? ` style="color:${tv(toneOf(syl))}"` : '';
-    const sum = ps.length > 1 || (ps.length && f[1] !== '-') ? '<span class="cf-o">=</span>' + ps.map((p, i) => `<span class="cf-p"><b>${esc(p)}</b><small>${f[1][i] !== '-' ? cfBadge(f[1][i]) : ''}${esc(gl(p))}</small></span>`).join('<span class="cf-o">+</span>') : '';
+    const sum = ps.length > 1 || (ps.length && f[1] !== '-') ? '<span class="cf-o">=</span>' + ps.map((p, i) => `<span class="cf-p"><b>${esc(p)}</b><small>${esc(gl(p))}</small>${f[1][i] !== '-' ? cfTag(f[1][i]) : ''}</span>`).join('<span class="cf-o">+</span>') : '';
     const snd = f && f[4] ? esc(f[4] + (f[5] ? ' ' + f[5] : '')) : '';
     const hint = !f ? tx('No notes on this character yet')
       : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
@@ -4482,7 +4480,7 @@ function openShapeDialog(r){
     return `<div class="cf-row"><div class="cf-head">${syl ? `<b${col}>${esc(syl)}</b>` : ''}${syl && m ? ' · ' : ''}${esc(m)}</div>`
       + `<div class="cf-sum"><span class="cf-p"><b${col}>${esc(c)}</b></span>${sum}</div>${hint ? `<div class="cf-hint">${hint}</div>` : ''}</div>`;
   };
-  openForm(`<div class="cf-lab"><span>${tx('Character shape')}</span><span class="cf-key">${cfBadge('m')}${tx('meaning')}${cfBadge('s')}${tx('sound')}</span></div><div class="ch-list cf-list">${rows.map(row).join('')}</div><div class="ch-tones">${toneKeyHTML()}</div>`);   // closes with ✕ or a tap outside; the tone key stays at the bottom
+  openForm(`<div class="cf-lab">${tx('Character shape')}</div><div class="ch-list cf-list">${rows.map(row).join('')}</div><div class="ch-tones">${toneKeyHTML()}</div>`);   // closes with ✕ or a tap outside; the tone key stays at the bottom
   fmBox.classList.add('narrow', 'ch-dlg');
   fitTones(fmBox.querySelector('.ch-tones'));
 }
