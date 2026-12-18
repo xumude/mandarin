@@ -1148,12 +1148,10 @@
   .cf-list{ gap:0; }
   .cf-row{ padding:12px 0; border-top:1px solid rgba(127,127,127,.2); text-align:left; }
   .cf-row:first-child{ border-top:0; padding-top:6px; }
-  .cf-head{ font-size:.8rem; color:var(--sub); margin-bottom:4px; }
-  .cf-head b{ font-weight:700; }
   .cf-sum{ display:flex; align-items:flex-start; flex-wrap:wrap; column-gap:8px; row-gap:4px; }
   .cf-p{ display:flex; flex-direction:column; align-items:center; min-width:2rem; }
   .cf-p b{ font-weight:400; font-size:1.8rem; line-height:2.2rem; }
-  .cf-p small{ font-size:.68rem; color:var(--sub); white-space:nowrap; line-height:1.2; }
+  .cf-p small{ font-size:.68rem; color:var(--sub); line-height:1.25; text-align:center; max-width:7.5rem; }
   .cf-o{ font-size:1.2rem; line-height:2.2rem; color:var(--sub); }
   .cf-py{ color:var(--text); }
   .cf-tag{ font-style:normal; font-size:.6rem; line-height:1.4; color:var(--sub); border:1px solid rgba(127,127,127,.4); border-radius:999px; padding:0 6px; margin-top:3px; }
@@ -4478,8 +4476,7 @@ function openShapeDialog(r){
     const hint = !f ? tx('No notes on this character yet')
       : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
       : esc(f[3 + L] || '');
-    return `<div class="cf-row"><div class="cf-head">${syl ? `<b${col}>${esc(syl)}</b>` : ''}${syl && m ? ' · ' : ''}${esc(m)}</div>`
-      + `<div class="cf-sum"><span class="cf-p"><b${col}>${esc(c)}</b></span>${sum}</div>${hint ? `<div class="cf-hint">${hint}</div>` : ''}</div>`;
+    return `<div class="cf-row"><div class="cf-sum"><span class="cf-p"><b${col}>${esc(c)}</b><small>${syl ? `<span class="cf-py"${col}>${esc(syl)}</span> ` : ''}${esc(m)}</small></span>${sum}</div>${hint ? `<div class="cf-hint">${hint}</div>` : ''}</div>`;
   };
   openForm(`<div class="cf-lab">${tx('Character shape')}</div><div class="ch-list cf-list">${rows.map(row).join('')}</div>`);   // closes with ✕ or a tap outside
   fmBox.classList.add('narrow', 'ch-dlg');
