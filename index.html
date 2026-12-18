@@ -1144,23 +1144,21 @@
   .pk-chars svg .dot{ fill:currentColor; stroke:none; }
   .ch-list{ display:flex; flex-direction:column; gap:14px; margin:0; }
   /* ⓘ on a card: each character's parts (chips: the part, its meaning, makna / bunyi) and a line to remember it by */
-  .cf-lab{ display:flex; align-items:center; gap:12px; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--sub); margin:2px 30px 12px 0; text-align:left; }
-  .cf-key{ display:inline-flex; align-items:center; gap:4px; letter-spacing:0; text-transform:none; font-size:.72rem; }
-  .cf-key .cf-ic + .cf-ic, .cf-key .cf-ic:not(:first-child){ margin-left:6px; }
-  .cf-list{ gap:12px; }
-  .cf-row{ display:flex; gap:10px; align-items:flex-start; text-align:left; }
-  .cf-big{ font-size:1.9rem; line-height:1; min-width:1.9rem; text-align:center; flex:none; }
-  .cf-body{ min-width:0; }
-  .cf-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; font-size:.82rem; line-height:1.3; margin-bottom:4px; }
+  .cf-lab{ display:flex; align-items:center; gap:14px; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--sub); margin:2px 30px 6px 0; text-align:left; }
+  .cf-key{ display:inline-flex; align-items:center; letter-spacing:0; text-transform:none; font-size:.74rem; }
+  .cf-key .cf-bd + .cf-bd, .cf-key .cf-bd:last-of-type{ margin-left:10px; }
+  .cf-list{ gap:0; }
+  .cf-row{ padding:12px 0; border-top:1px solid rgba(127,127,127,.2); text-align:left; }
+  .cf-row:first-child{ border-top:0; padding-top:6px; }
+  .cf-head{ font-size:.8rem; color:var(--sub); margin-bottom:4px; }
   .cf-head b{ font-weight:700; }
-  .cf-parts{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:3px; font-size:.78rem; }
-  .cf-eq, .cf-plus{ color:var(--sub); }
-  .cf-chip{ display:inline-flex; align-items:center; gap:4px; padding:1px 7px 1px 5px; border-radius:999px; background:var(--chip, rgba(127,127,127,.12)); color:var(--text); }
-  .cf-chip b{ font-size:.98rem; font-weight:400; }
-  .cf-ic{ display:inline-flex; width:13px; height:13px; flex:none; }
-  .cf-ic svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
-  .cf-ic.m, .cf-m{ color:#e08a1e; } .cf-ic.s, .cf-s{ color:#4a86e8; }
-  .cf-hint{ font-size:.76rem; line-height:1.4; color:var(--sub); }
+  .cf-sum{ display:flex; align-items:flex-start; flex-wrap:wrap; column-gap:8px; row-gap:4px; }
+  .cf-p{ display:flex; flex-direction:column; align-items:center; min-width:2rem; }
+  .cf-p b{ font-weight:400; font-size:1.8rem; line-height:2.2rem; }
+  .cf-p small{ display:inline-flex; align-items:center; gap:3px; font-size:.68rem; color:var(--sub); white-space:nowrap; line-height:1.2; }
+  .cf-o{ font-size:1.2rem; line-height:2.2rem; color:var(--sub); }
+  .cf-bd{ display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; flex:none; border:1px solid currentColor; border-radius:50%; font-style:normal; font-size:.56rem; line-height:1; color:var(--sub); margin-right:3px; }
+  .cf-hint{ font-size:.76rem; line-height:1.4; color:var(--sub); margin-top:6px; }
   #formBox.ch-dlg{ display:flex; flex-direction:column; overflow:hidden; }
   #formBox.ch-dlg .ch-list{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   #formBox.ch-dlg .ch-head, #formBox.ch-dlg .ch-tones{ flex:none; }
@@ -4464,28 +4462,27 @@ function charsDialog(rows, head){   // head: HTML shown above the list (the sent
 }
 // ⓘ on a card: how each character of the word is built: its parts with their meaning, which one gives the meaning and which
 // the sound, and a line to remember it by (a character met twice, as in 媽媽, once)
-// the two roles a part plays, as small symbols: a bulb for the meaning, a speaker for the sound
-const CF_IC = {m: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8a4.4 4.4 0 0 0-2.6 8c.5.4.8 1 .8 1.6v.6h3.6v-.6c0-.6.3-1.2.8-1.6a4.4 4.4 0 0 0-2.6-8zM6.3 14.2h3.4"/></svg>',
-  s: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6v4h2.6L8.6 13V3L5.1 6z"/><path d="M11 5.6a3.4 3.4 0 0 1 0 4.8M12.8 3.8a6 6 0 0 1 0 8.4"/></svg>'};
-const cfIc = k => `<i class="cf-ic ${k}" title="${tx(k === 'm' ? 'meaning' : 'sound')}" aria-label="${tx(k === 'm' ? 'meaning' : 'sound')}">${CF_IC[k]}</i>`;
+// ⓘ on a card: how each character of the word is built, as a sum: 問 = 門 + 口, each part with its meaning under it and a small
+// 義 (gives the meaning) or 音 (gives the sound) in a ring before it, then a line to remember it by (a character met twice, as in 媽媽, once)
+const cfBadge = k => `<i class="cf-bd" title="${tx(k === 'm' ? 'meaning' : 'sound')}">${k === 'm' ? '義' : '音'}</i>`;
 function openShapeDialog(r){
   const word = fullWord(r[0]), toks = pyOf(r).split(' / ')[0].split(' '), seen = new Set(), rows = [];
   const cm = charRows(r[0], r[1]) || [];   // each character's meaning in this word (CHAR_M); a one-character word: the card's meaning
   [...word].forEach((c, i) => { if(/[\u3400-\u9fff\uf900-\ufaff]/.test(c) && !seen.has(c)){ seen.add(c);
     const m = cm[i] && cm[i].m ? cm[i].m[LANG === 'id' ? 1 : 0] : word.length === 1 ? meaningOf(r) : '';
-    rows.push([c, toks.length === word.length ? toks[i] : '', m]); } });
+    rows.push([c, toks.length === word.length ? toks[i] : '', (m || '').split(/[;；]/)[0].trim()]); } });   // the first sense only
   const L = LANG === 'id' ? 0 : 1, gl = p => (CHAR_F.g[p] || [])[L] || '';
-  const hz = (p, k) => `<span class="cf-${k}">${esc(p)}</span>`;
   const row = ([c, syl, m]) => {
     const f = CHAR_F.c[c], ps = f ? [...f[0]] : [], col = syl ? ` style="color:${tv(toneOf(syl))}"` : '';
-    const chips = ps.length > 1 || (ps.length && f[1] !== '-') ? `<div class="cf-parts"><span class="cf-eq">=</span>${ps.map((p, i) => `<span class="cf-chip"><b>${esc(p)}</b>${esc(gl(p))}${f[1][i] !== '-' ? cfIc(f[1][i]) : ''}</span>`).join('<span class="cf-plus">+</span>')}</div>` : '';
+    const sum = ps.length > 1 || (ps.length && f[1] !== '-') ? '<span class="cf-o">=</span>' + ps.map((p, i) => `<span class="cf-p"><b>${esc(p)}</b><small>${f[1][i] !== '-' ? cfBadge(f[1][i]) : ''}${esc(gl(p))}</small></span>`).join('<span class="cf-o">+</span>') : '';
+    const snd = f && f[4] ? esc(f[4] + (f[5] ? ' ' + f[5] : '')) : '';
     const hint = !f ? tx('No notes on this character yet')
-      : f[2] ? (f[3] && f[4] ? tx('{0} gives the meaning, {1} gives the sound', hz(f[3], 'm'), hz(f[4] + (f[5] ? ' ' + f[5] : ''), 's')) : f[3] ? tx('{0} gives the meaning', hz(f[3], 'm')) : f[4] ? tx('{0} gives the sound', hz(f[4] + (f[5] ? ' ' + f[5] : ''), 's')) : '')
+      : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
       : esc(f[3 + L] || '');
-    return `<div class="cf-row"><span class="cf-big"${col}>${esc(c)}</span><div class="cf-body">`
-      + `<div class="cf-head">${syl ? `<b${col}>${esc(syl)}</b>` : ''}${m ? `<span>${esc(m)}</span>` : ''}</div>${chips}${hint ? `<div class="cf-hint">${hint}</div>` : ''}</div></div>`;
+    return `<div class="cf-row"><div class="cf-head">${syl ? `<b${col}>${esc(syl)}</b>` : ''}${syl && m ? ' · ' : ''}${esc(m)}</div>`
+      + `<div class="cf-sum"><span class="cf-p"><b${col}>${esc(c)}</b></span>${sum}</div>${hint ? `<div class="cf-hint">${hint}</div>` : ''}</div>`;
   };
-  openForm(`<div class="cf-lab"><span>${tx('Character shape')}</span><span class="cf-key">${cfIc('m')}${tx('meaning')}${cfIc('s')}${tx('sound')}</span></div><div class="ch-list cf-list">${rows.map(row).join('')}</div><div class="ch-tones">${toneKeyHTML()}</div>`);   // closes with ✕ or a tap outside; the tone key stays at the bottom
+  openForm(`<div class="cf-lab"><span>${tx('Character shape')}</span><span class="cf-key">${cfBadge('m')}${tx('meaning')}${cfBadge('s')}${tx('sound')}</span></div><div class="ch-list cf-list">${rows.map(row).join('')}</div><div class="ch-tones">${toneKeyHTML()}</div>`);   // closes with ✕ or a tap outside; the tone key stays at the bottom
   fmBox.classList.add('narrow', 'ch-dlg');
   fitTones(fmBox.querySelector('.ch-tones'));
 }
