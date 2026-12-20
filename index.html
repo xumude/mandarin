@@ -1152,14 +1152,15 @@
   .cf-top{ display:flex; gap:12px; align-items:flex-start; }
   .cf-main{ flex:none; min-width:3.4rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
   .cf-main b{ font-weight:400; font-size:3.4rem; line-height:1.1; }
-  .cf-mean .cf-py{ font-weight:700; margin-right:2px; }
+  .cf-mean .cf-py{ font-weight:700; }
+  .cf-dot{ color:var(--sub); font-weight:400; }
   .cf-hint{ flex:1; min-width:0; font-size:.94rem; line-height:1.45; color:var(--sub); }
   .cf-hint .cf-mean{ display:block; color:var(--text); font-size:1rem; font-weight:600; margin-bottom:2px; }
   .cf-side{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; align-items:start; }   /* two parts a line */
   .cf-part{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:8px; align-items:start; text-align:left; line-height:1.25; padding:7px 9px; border-radius:10px; background:rgba(127,127,127,.12); }
   .cf-part b{ grid-row:1 / 3; font-weight:400; font-size:2.1rem; line-height:1; }
   .cf-part span{ font-size:.94rem; }
-  .cf-snd{ font-style:normal; color:var(--text); margin-left:5px; font-size:.95em; }
+  .cf-snd{ font-style:normal; color:var(--sub); margin-left:5px; font-size:.95em; }
   .cf-part span + span{ font-size:.9rem; color:var(--sub); }   /* a long meaning wraps: only its own box grows */
   #formBox.ch-dlg{ display:flex; flex-direction:column; overflow:hidden; }
   #formBox.ch-dlg .ch-list{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
@@ -4485,7 +4486,7 @@ function openShapeDialog(r){
       : esc(f[3 + L] || '') || '–';   // no note for it: a dash, so the line is not just missing
     const py = syl ? `<b class="cf-py"${cfTone(syl)}>${esc(syl)}</b>` : '';   // the pinyin on the meaning's line, before it
     return `<div class="cf-row"><div class="cf-top"><div class="cf-main"><b${cfTone(syl)}>${esc(c)}</b></div>`
-      + `<div class="cf-hint">${py || m ? `<span class="cf-mean">${py}${py && m ? ' ' : ''}${esc(m)}</span>` : ''}${hint}</div></div>`
+      + `<div class="cf-hint">${py || m ? `<span class="cf-mean">${py}${py && m ? '<span class="cf-dot"> · </span>' : ''}${esc(m)}</span>` : ''}${hint}</div></div>`
       + `${parts ? `<div class="cf-side">${parts}</div>` : ''}</div>`;
   };
   openForm(`<div class="ch-list cf-list">${rows.map(row).join('')}</div>`);   // closes with ✕ or a tap outside
