@@ -8913,16 +8913,8 @@ function xlPinyin(t){
       run.forEach((f, n) => { if(said[n] !== toks[f.k].sy[f.j].replace(/^·/, '')) toks[f.k].sy[f.j] = said[n]; });
     });
   }
-  // 兒 said as an "-r" on the syllable before it (哪兒 nǎr, 一點兒 yìdiǎnr, 玩兒 wánr), not where it means a child (女兒, 嬰兒)
-  toks.forEach((k, i) => {
-    if(!k.sy || k.ch[k.ch.length - 1] !== '兒') return;
-    if(k.ch.length > 1){ if(!/[嬰女生孤幼胎健孫男寵血]兒$/.test(k.ch.join(''))){ k.sy[k.ch.length - 2] += 'r'; k.sy.pop(); k.ch.pop(); } return; }
-    const pv = toks[i - 1];
-    if(pv && pv.sy && !/[一二兩三四五六七八九十幾]/.test(pv.ch[pv.ch.length - 1])){ pv.sy[pv.sy.length - 1] += 'r'; k.skip = true; }
-  });
   let out = '';
   toks.forEach(k => {
-    if(k.skip) return;
     if(k.x != null){ if(k.x) out += /^[,.?!:;)…]/.test(k.x) ? k.x : ' ' + k.x; return; }
     out += (out && !/[("]$/.test(out) ? ' ' : '') + (k.sy ? k.sy.map((x, j) => j && /^[aoeāáǎàōóǒòēéěè]/i.test(x) ? "'" + x : x).join('') : k.py);   // a syllable from a, o, e inside a word after an apostrophe (kě'ài, nǚ'ér)
   });
