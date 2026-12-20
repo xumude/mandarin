@@ -1159,6 +1159,7 @@
   .cf-part{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:8px; align-items:start; text-align:left; line-height:1.25; padding:7px 9px; border-radius:10px; background:rgba(127,127,127,.12); }
   .cf-part b{ grid-row:1 / 3; font-weight:400; font-size:2.1rem; line-height:1; }
   .cf-part span{ font-size:.94rem; }
+  .cf-snd{ font-style:normal; color:var(--text); margin-left:5px; font-size:.95em; }
   .cf-part span + span{ font-size:.9rem; color:var(--sub); }   /* a long meaning wraps: only its own box grows */
   #formBox.ch-dlg{ display:flex; flex-direction:column; overflow:hidden; }
   #formBox.ch-dlg .ch-list{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
@@ -4475,8 +4476,8 @@ function openShapeDialog(r){
   const L = LANG === 'id' ? 0 : 1;
   const row = ([c, syl, m]) => {
     const f = CHAR_F.c[c], ps = f && (f[0].length > 1 || f[1] !== '-') ? [...f[0]] : [];
-    const parts = ps.map(p => { const g = CHAR_F.g[p] || ['', '', ''];
-      return `<div class="cf-part"><b${cfTone(g[2])}>${esc(p)}</b><span${cfTone(g[2])}>${esc(g[2])}</span><span>${esc(g[L])}</span></div>`; }).join('');
+    const parts = ps.map(p => { const g = CHAR_F.g[p] || ['', '', ''], sound = f[2] && p === f[4];   // ♫ by the part that gives the sound
+      return `<div class="cf-part"><b${cfTone(g[2])}>${esc(p)}</b><span${cfTone(g[2])}>${esc(g[2])}${sound ? '<i class="cf-snd" aria-hidden="true">♫</i>' : ''}</span><span>${esc(g[L])}</span></div>`; }).join('');
     const snd = f && f[4] ? esc(f[4]) + (f[5] ? ' ' + esc(f[5]) : '') : '';
     const hint = !f ? tx('No notes on this character yet')
       : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
