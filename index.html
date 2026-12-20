@@ -1190,12 +1190,13 @@
   .ch-tones span{ display:inline-flex; align-items:center; gap:.3em; }
   .ch-tones svg{ width:1em; height:.8em; flex:none; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }   /* the pitch of each tone */
   #peekBox .pk-actions{ display:flex; justify-content:center; align-items:center; gap:2px; margin-top:10px; }
-  #peekBox .pk-play{ position:static; transform:none; display:block; margin:0; min-width:48px; height:38px; font-size:1.3rem; }
+  #peekBox .pk-play{ position:static; transform:none; display:flex; align-items:center; justify-content:center; margin:0; min-width:48px; height:38px; padding:0; font-size:1.3rem; line-height:1; }   /* centred like the icons beside it, not on a text line */
   .pk-mark{
     min-width:48px; height:38px; padding:0; border:0; background:transparent; color:var(--sub); cursor:pointer;
     display:flex; align-items:center; justify-content:center; font-family:inherit; font-size:1.45rem; line-height:1;
     -webkit-tap-highlight-color:transparent; outline:0;
   }
+  #peekBox .pk-fav svg{ transform:translateY(-1.5px); }   /* a star looks low when centred by its box (its weight is at the bottom): up a little to sit in line */
   .pk-fav.on svg, .pk-bm.on svg, .card.isfav .fav-toggle svg, .card.isbm .bm-toggle svg{ fill:currentColor; }
   .pk-mark.on{ color:var(--accent); }
   #confirmOverlay{ z-index:80; }   /* confirm dialogs must open above the card preview (70) */
@@ -2496,7 +2497,7 @@ function syncQuizBtn(){
 const quizOverlay = document.getElementById('quizOverlay');
 const qzHanzi = document.getElementById('qzHanzi');
 const qzSub = document.getElementById('qzSub');
-const PUZZLE_HTML = '<svg width="19" height="19" viewBox="1.6 1.6 20.8 20.8" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M5 5H10.4A2.7 2.7 0 1 0 13.6 5H19V10.4A2.7 2.7 0 1 1 19 13.6V19H13.6A2.7 2.7 0 1 0 10.4 19H5V13.6A2.7 2.7 0 1 1 5 10.4Z"/></svg>';   // the card's button: a jigsaw piece (🧩), the parts a character is made of
+const PUZZLE_HTML = '<svg width="19" height="19" viewBox="1.6 1.6 20.8 20.8" aria-hidden="true"><path class="dot" transform="rotate(-45 12 12)" d="M5 5H10.4A2.7 2.7 0 1 0 13.6 5H19V10.4A2.7 2.7 0 1 1 19 13.6V19H13.6A2.7 2.7 0 1 0 10.4 19H5V13.6A2.7 2.7 0 1 1 5 10.4Z"/></svg>';   // the card's button: a jigsaw piece (🧩), the parts a character is made of
 // ⓘ in a quiz (the meaning of each character)
 const I_HTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="7.9" r=".9"/></svg>';
 // the row under an answered question: ↻ try it again just for practice (score, report and this answer stay as they are), ⓘ the meaning of each character
