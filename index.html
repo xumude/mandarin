@@ -2497,7 +2497,7 @@ const quizOverlay = document.getElementById('quizOverlay');
 const qzHanzi = document.getElementById('qzHanzi');
 const qzSub = document.getElementById('qzSub');
 // ⓘ (the meaning of each character), here and in the card preview
-const TREE_HTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="6" rx="1.5"/><path d="M12 9v3M6.5 15v-3h11v3"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>';   // the card's button: a character branching into its parts
+const PUZZLE_HTML = '<svg width="19" height="19" viewBox="1.6 1.6 20.8 20.8" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M5 5H10.4A2.7 2.7 0 1 0 13.6 5H19V10.4A2.7 2.7 0 1 1 19 13.6V19H13.6A2.7 2.7 0 1 0 10.4 19H5V13.6A2.7 2.7 0 1 1 5 10.4Z"/></svg>';   // the card's button: a jigsaw piece (🧩), the parts a character is made of
 const I_HTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="7.9" r=".9"/></svg>';
 // the row under an answered question: ↻ try it again just for practice (score, report and this answer stay as they are), ⓘ the meaning of each character
 const qzFoot = document.getElementById('qzFoot'), qzRetry = document.getElementById('qzRetry'), qzIBtn = document.getElementById('qzIBtn'), qzSnd = document.getElementById('qzSnd'), qzGive = document.getElementById('qzGive');
@@ -4463,7 +4463,7 @@ function charsDialog(rows, head){   // head: HTML shown above the list (the sent
   if(rows) fmBox.classList.add('ch-dlg');   // sentence on top and tone key at the bottom stay put; only the list scrolls
   fitTones(fmBox.querySelector('.ch-tones'));
 }
-// the card's tree button: how each character of the word is built, one under another: the character big with its pinyin,
+// the card's 🧩 button: how each character of the word is built, one under another: the character big with its pinyin,
 // its meaning and a line to remember it by beside it; under them its parts, two a line (part, pinyin, meaning), in tone colours.
 // A character met twice (媽媽) once.
 const cfTone = py => py ? ` style="color:${tv(toneOf(py))}"` : '';
@@ -4680,7 +4680,7 @@ function peekHTML(r){
     <div class="pk-actions">
       <button type="button" class="pk-mark pk-bm${bookmark === keyOf(r) ? ' on' : ''}" aria-label="${tx('Bookmark')}">${lineIcon('bm', 22)}</button>
       <button type="button" class="pk-mark pk-fav${isSaved(keyOf(r)) ? ' on' : ''}" aria-label="${tx('Add to group')}">${lineIcon('star', 22)}</button>
-      <button type="button" class="pk-mark pk-chars" aria-label="${tx('Character shape')}">${TREE_HTML}</button>
+      <button type="button" class="pk-mark pk-chars" aria-label="${tx('Character shape')}">${PUZZLE_HTML}</button>
       ${HAS_TTS ? `<button type="button" class="play pk-play" aria-label="${tx('Play pronunciation')}">${PLAY_IC}</button>` : ''}
     </div>
     ${tools}
@@ -4717,7 +4717,7 @@ peekBox.addEventListener('pointerdown', e=>{
 });
 peekBox.addEventListener('click', e=>{
   if(e.target.closest('.x-btn')){ e.stopPropagation(); closePeek(); return; }
-  if(e.target.closest('.pk-chars')){                 // the tree button: how its characters are built, in a dialog above the card
+  if(e.target.closest('.pk-chars')){                 // the 🧩 button: how its characters are built, in a dialog above the card
     e.stopPropagation();
     if(swallowTap || Date.now() < suppressUntil) return;
     peekLift(); openShapeDialog(peekR);
