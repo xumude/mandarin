@@ -1150,9 +1150,9 @@
   .cf-row:first-child .cf-top{ padding-right:30px; }   /* the ✕ sits beside the first character, not above it */
   .cf-row:last-child{ padding-bottom:0; }
   .cf-top{ display:flex; gap:12px; align-items:flex-start; }
-  .cf-main{ flex:none; min-width:3.8rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .cf-main{ flex:none; min-width:3.4rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
   .cf-main b{ font-weight:400; font-size:3.4rem; line-height:1.1; }
-  .cf-main .cf-py{ font-size:.95rem; font-weight:700; margin-top:2px; }
+  .cf-mean .cf-py{ font-weight:700; margin-right:2px; }
   .cf-hint{ flex:1; min-width:0; font-size:.94rem; line-height:1.45; color:var(--sub); }
   .cf-hint .cf-mean{ display:block; color:var(--text); font-size:1rem; font-weight:600; margin-bottom:2px; }
   .cf-side{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; align-items:start; }   /* two parts a line */
@@ -4483,8 +4483,9 @@ function openShapeDialog(r){
     const hint = !f ? tx('No notes on this character yet')
       : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
       : esc(f[3 + L] || '') || '–';   // no note for it: a dash, so the line is not just missing
-    return `<div class="cf-row"><div class="cf-top"><div class="cf-main"><b${cfTone(syl)}>${esc(c)}</b>${syl ? `<span class="cf-py"${cfTone(syl)}>${esc(syl)}</span>` : ''}</div>`
-      + `${m || hint ? `<div class="cf-hint">${m ? `<span class="cf-mean">${esc(m)}</span>` : ''}${hint}</div>` : ''}</div>`
+    const py = syl ? `<b class="cf-py"${cfTone(syl)}>${esc(syl)}</b>` : '';   // the pinyin on the meaning's line, before it
+    return `<div class="cf-row"><div class="cf-top"><div class="cf-main"><b${cfTone(syl)}>${esc(c)}</b></div>`
+      + `<div class="cf-hint">${py || m ? `<span class="cf-mean">${py}${py && m ? ' ' : ''}${esc(m)}</span>` : ''}${hint}</div></div>`
       + `${parts ? `<div class="cf-side">${parts}</div>` : ''}</div>`;
   };
   openForm(`<div class="ch-list cf-list">${rows.map(row).join('')}</div>`);   // closes with ✕ or a tap outside
