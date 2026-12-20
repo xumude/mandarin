@@ -1144,9 +1144,10 @@
   .pk-chars svg .dot{ fill:currentColor; stroke:none; }
   .ch-list{ display:flex; flex-direction:column; gap:14px; margin:0; }
   /* ⓘ on a card: each character's parts (chips: the part, its meaning, makna / bunyi) and a line to remember it by */
-  .cf-list{ gap:0; padding-top:30px; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif; }   /* one character under another, a line between; room above for the ✕; one typeface: the Kai one lacks most parts (糸, 囪) */
+  .cf-list{ gap:0; padding-top:4px; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif; }   /* one character under another, a line between; one typeface: the Kai one lacks most parts (糸, 囪) */
   .cf-row{ display:flex; flex-direction:column; gap:10px; text-align:left; padding:14px 0; border-top:1px solid rgba(127,127,127,.25); }
   .cf-row:first-child{ border-top:0; padding-top:0; }
+  .cf-row:first-child .cf-top{ padding-right:30px; }   /* the ✕ sits beside the first character, not above it */
   .cf-row:last-child{ padding-bottom:0; }
   .cf-top{ display:flex; gap:12px; align-items:flex-start; }
   .cf-main{ flex:none; min-width:3.8rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
@@ -2495,6 +2496,7 @@ const quizOverlay = document.getElementById('quizOverlay');
 const qzHanzi = document.getElementById('qzHanzi');
 const qzSub = document.getElementById('qzSub');
 // ⓘ (the meaning of each character), here and in the card preview
+const TREE_HTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="6" rx="1.5"/><path d="M12 9v3M6.5 15v-3h11v3"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>';   // the card's button: a character branching into its parts
 const I_HTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="7.9" r=".9"/></svg>';
 // the row under an answered question: ↻ try it again just for practice (score, report and this answer stay as they are), ⓘ the meaning of each character
 const qzFoot = document.getElementById('qzFoot'), qzRetry = document.getElementById('qzRetry'), qzIBtn = document.getElementById('qzIBtn'), qzSnd = document.getElementById('qzSnd'), qzGive = document.getElementById('qzGive');
@@ -4460,12 +4462,9 @@ function charsDialog(rows, head){   // head: HTML shown above the list (the sent
   if(rows) fmBox.classList.add('ch-dlg');   // sentence on top and tone key at the bottom stay put; only the list scrolls
   fitTones(fmBox.querySelector('.ch-tones'));
 }
-// ⓘ on a card: how each character of the word is built: its parts with their meaning, which one gives the meaning and which
-// the sound, and a line to remember it by (a character met twice, as in 媽媽, once)
-// ⓘ on a card: how each character of the word is built, as a sum: 問 = 門 + 口, each part with its meaning under it and a small
-// then a line to remember it by (a character met twice, as in 媽媽, once). One column a character or part: it, its pinyin, its meaning, top to bottom, in its tone's colour
-// The word's character big on the left, its pinyin and meaning under it; on the right a line a part: the part, its pinyin, its
-// meaning (in three columns, so they line up), then a line to remember it by. Hanzi and pinyin in their tone's colour.
+// the card's tree button: how each character of the word is built, one under another: the character big with its pinyin,
+// its meaning and a line to remember it by beside it; under them its parts, two a line (part, pinyin, meaning), in tone colours.
+// A character met twice (媽媽) once.
 const cfTone = py => py ? ` style="color:${tv(toneOf(py))}"` : '';
 function openShapeDialog(r){
   const word = fullWord(r[0]), toks = pyOf(r).split(' / ')[0].split(' '), seen = new Set(), rows = [];
@@ -4495,7 +4494,12 @@ function openShapeDialog(r){
 
 function openCharsDialog(r){
   const rows = charRows(r[0], r[1]), shown = pyOf(r).split(' / ')[0].split(' ');   // meanings by the dictionary syllable, shown as said
-  charsDialog(rows && rows.map((x, i) => ({c: x.c, syl: rows.length === shown.length ? shown[i] : x.syl, mt: x.m ? (LANG === 'id' ? x.m[1] : x.m[0]) : null})));
+  const w = fullWord(r[0]), one = !rows && [...w].length === 1 && HAN.test(w);   // a one-character word: that character, with its own meanings
+  const list = one ? [{c: w, syl: shown[0], mt: sentCharMeaning(w, shown[0]) || meaningOf(r)}]
+    : rows && rows.map((x, i) => ({c: x.c, syl: rows.length === shown.length ? shown[i] : x.syl, mt: x.m ? (LANG === 'id' ? x.m[1] : x.m[0]) : null}));
+  // on top, as for a sentence: the word, each character in its tone colour, and its meaning (not for one character: the row says it all)
+  const head = list && !one && `<div class="ch-head"><div class="ch-sent">${list.map(x => `<span style="color:${tv(toneOf(x.syl))}">${esc(x.c)}</span>`).join('')}</div><div class="ch-tr">${esc(meaningOf(r))}</div></div>`;
+  charsDialog(list, head);
 }
 // a sentence's characters with the syllable each has in its pinyin; Latin words ("KTV") are left out of both.
 // null when they don't line up one to one
@@ -4675,7 +4679,7 @@ function peekHTML(r){
     <div class="pk-actions">
       <button type="button" class="pk-mark pk-bm${bookmark === keyOf(r) ? ' on' : ''}" aria-label="${tx('Bookmark')}">${lineIcon('bm', 22)}</button>
       <button type="button" class="pk-mark pk-fav${isSaved(keyOf(r)) ? ' on' : ''}" aria-label="${tx('Add to group')}">${lineIcon('star', 22)}</button>
-      <button type="button" class="pk-mark pk-chars" aria-label="${tx('Character shape')}">${I_HTML}</button>
+      <button type="button" class="pk-mark pk-chars" aria-label="${tx('Character shape')}">${TREE_HTML}</button>
       ${HAS_TTS ? `<button type="button" class="play pk-play" aria-label="${tx('Play pronunciation')}">${PLAY_IC}</button>` : ''}
     </div>
     ${tools}
@@ -4712,7 +4716,7 @@ peekBox.addEventListener('pointerdown', e=>{
 });
 peekBox.addEventListener('click', e=>{
   if(e.target.closest('.x-btn')){ e.stopPropagation(); closePeek(); return; }
-  if(e.target.closest('.pk-chars')){                 // ⓘ: meaning of each character, in a dialog above the card
+  if(e.target.closest('.pk-chars')){                 // the tree button: how its characters are built, in a dialog above the card
     e.stopPropagation();
     if(swallowTap || Date.now() < suppressUntil) return;
     peekLift(); openShapeDialog(peekR);
