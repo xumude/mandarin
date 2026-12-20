@@ -1140,10 +1140,10 @@
   .pk-arrow:disabled{ opacity:.2; cursor:default; }
   .pk-m{ font-size:1.1rem; line-height:1.5; }
   svg.ln, .pk-chars svg{ display:block; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
-  svg.ln *, .pk-chars svg *{ vector-effect:non-scaling-stroke; }   /* the same line width on screen, whatever the icon size */   /* ⓘ: the meaning of each character (opens a dialog); same line width as the bookmark */
+  svg.ln *, .pk-chars svg *{ vector-effect:non-scaling-stroke; }   /* the same line width on screen, whatever the icon size */   /* the card's 🧩 and the quiz's ⓘ: same line width as the bookmark */
   .pk-chars svg .dot{ fill:currentColor; stroke:none; }
   .ch-list{ display:flex; flex-direction:column; gap:14px; margin:0; }
-  /* ⓘ on a card: each character's parts (chips: the part, its meaning, makna / bunyi) and a line to remember it by */
+  /* 🧩 on a card: each character big with its meaning and a line to remember it by, its parts two a line under it */
   .cf-list{ gap:0; padding-top:4px; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif; }   /* one character under another, a line between; one typeface: the Kai one lacks most parts (糸, 囪) */
   .cf-row{ display:flex; flex-direction:column; gap:10px; text-align:left; padding:14px 0; border-top:1px solid rgba(127,127,127,.25); }
   .cf-row:first-child{ border-top:0; padding-top:0; }
@@ -1924,7 +1924,7 @@ function toneSandhi(chars, syls){
     if(c === '不' && s === 'bù' && nt === 4) out[i] = 'bú';
     else if(c === '一' && s === 'yī'){
       const nc = chars[i + 1], pc = chars[i - 1];
-      if(NUM_BEFORE.has(pc) || DIGIT_AFTER.has(nc) || '月號樓'.includes(nc) || (nc === '年' && chars[i + 2] === '級')) continue;   // a number or an order: 十一, 萬一, 一九八〇, 第一, 一月, 一樓, 一年級 (but 一百 yìbǎi, 一萬 yíwàn)
+      if(NUM_BEFORE.has(pc) || DIGIT_AFTER.has(nc) || '月號樓'.includes(nc) || (nc === '年' && chars[i + 2] === '級') || (pc === '月' && nc === '日')) continue;   // a number or an order: 十一, 萬一, 一九八〇, 第一, 一月, 一樓, 一年級 (but 一百 yìbǎi, 一萬 yíwàn)
       out[i] = nt === 4 || nt === 0 ? 'yí' : 'yì';   // a neutral one after 一 is nearly always 個 (gè) or 下 (xià)
     }
   }
@@ -2496,8 +2496,8 @@ function syncQuizBtn(){
 const quizOverlay = document.getElementById('quizOverlay');
 const qzHanzi = document.getElementById('qzHanzi');
 const qzSub = document.getElementById('qzSub');
-// ⓘ (the meaning of each character), here and in the card preview
 const PUZZLE_HTML = '<svg width="19" height="19" viewBox="1.6 1.6 20.8 20.8" aria-hidden="true"><path transform="rotate(-45 12 12)" d="M5 5H10.4A2.7 2.7 0 1 0 13.6 5H19V10.4A2.7 2.7 0 1 1 19 13.6V19H13.6A2.7 2.7 0 1 0 10.4 19H5V13.6A2.7 2.7 0 1 1 5 10.4Z"/></svg>';   // the card's button: a jigsaw piece (🧩), the parts a character is made of
+// ⓘ in a quiz (the meaning of each character)
 const I_HTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="7.9" r=".9"/></svg>';
 // the row under an answered question: ↻ try it again just for practice (score, report and this answer stay as they are), ⓘ the meaning of each character
 const qzFoot = document.getElementById('qzFoot'), qzRetry = document.getElementById('qzRetry'), qzIBtn = document.getElementById('qzIBtn'), qzSnd = document.getElementById('qzSnd'), qzGive = document.getElementById('qzGive');
@@ -4436,8 +4436,8 @@ function charRows(w, py){
   const rows = chars.map((c, i) => ({c, syl: toks[i], m: CHAR_M[charKey(word, c, i, toks[i])]}));
   return rows.some(x => x.m) ? rows : null;
 }
-// ⓘ in the preview: a dialog with every character of the word, its pinyin and its meaning (when the word has more than one),
-// and at the bottom what each tone colour means
+// ⓘ in a quiz: a dialog with every character of the word (or sentence), its pinyin and its meaning, and at the bottom what
+// each tone colour means
 const TONE_KEY = [[1, '1st'], [2, '2nd'], [3, '3rd'], [4, '4th'], [0, 'Neutral']];
 // the shape of each tone's pitch: level, rising, dipping, falling; the neutral tone is a short dot
 // all in the same 10×8 box, mirror-symmetric: 2 and 4 mirror each other, 3 is an even V, 1 sits high (a high, level tone)
@@ -4481,7 +4481,7 @@ function openShapeDialog(r){
     const snd = f && f[4] ? esc(f[4]) + (f[5] ? ' ' + esc(f[5]) : '') : '';
     const hint = !f ? tx('No notes on this character yet')
       : f[2] ? (f[3] && snd ? tx('{0} gives the meaning, {1} gives the sound', esc(f[3]), snd) : f[3] ? tx('{0} gives the meaning', esc(f[3])) : snd ? tx('{0} gives the sound', snd) : '')
-      : esc(f[3 + L] || '');
+      : esc(f[3 + L] || '') || '–';   // no note for it: a dash, so the line is not just missing
     return `<div class="cf-row"><div class="cf-top"><div class="cf-main"><b${cfTone(syl)}>${esc(c)}</b>${syl ? `<span class="cf-py"${cfTone(syl)}>${esc(syl)}</span>` : ''}</div>`
       + `${m || hint ? `<div class="cf-hint">${m ? `<span class="cf-mean">${esc(m)}</span>` : ''}${hint}</div>` : ''}</div>`
       + `${parts ? `<div class="cf-side">${parts}</div>` : ''}</div>`;
@@ -4686,7 +4686,7 @@ function peekHTML(r){
     ${tools}
     ${exampleHTML}`;
 }
-// a card shown above a dialog (photo, sentences): its ⓘ, star and edit dialogs open on top of the card, everything stays
+// a card shown above a dialog (photo, sentences): its 🧩, star and edit dialogs open on top of the card, everything stays
 // stacked: the dialog under the card moves, as it is, into a still copy of the overlay below the card (fmGhost), and
 // comes back, as it was (scroll, chosen word), when the dialog on top closes
 let peekUnder = null, fmGhost = null;
@@ -8913,10 +8913,18 @@ function xlPinyin(t){
       run.forEach((f, n) => { if(said[n] !== toks[f.k].sy[f.j].replace(/^·/, '')) toks[f.k].sy[f.j] = said[n]; });
     });
   }
+  // 兒 said as an "-r" on the syllable before it (哪兒 nǎr, 一點兒 yìdiǎnr, 玩兒 wánr), not where it means a child (女兒, 嬰兒)
+  toks.forEach((k, i) => {
+    if(!k.sy || k.ch[k.ch.length - 1] !== '兒') return;
+    if(k.ch.length > 1){ if(!/[嬰女生孤幼胎健孫男寵血]兒$/.test(k.ch.join(''))){ k.sy[k.ch.length - 2] += 'r'; k.sy.pop(); k.ch.pop(); } return; }
+    const pv = toks[i - 1];
+    if(pv && pv.sy && !/[一二兩三四五六七八九十幾]/.test(pv.ch[pv.ch.length - 1])){ pv.sy[pv.sy.length - 1] += 'r'; k.skip = true; }
+  });
   let out = '';
   toks.forEach(k => {
+    if(k.skip) return;
     if(k.x != null){ if(k.x) out += /^[,.?!:;)…]/.test(k.x) ? k.x : ' ' + k.x; return; }
-    out += (out && !/[("]$/.test(out) ? ' ' : '') + (k.sy ? k.sy.join('') : k.py);
+    out += (out && !/[("]$/.test(out) ? ' ' : '') + (k.sy ? k.sy.map((x, j) => j && /^[aoeāáǎàōóǒòēéěè]/i.test(x) ? "'" + x : x).join('') : k.py);   // a syllable from a, o, e inside a word after an apostrophe (kě'ài, nǚ'ér)
   });
   return out.trim();
 }
