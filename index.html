@@ -7969,7 +7969,7 @@ document.getElementById('instBtn').addEventListener('click', () => {
 });
 if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});   // opens offline too (only on the site, not a saved file)
 const LS_FS = 'tocfl-fullscreen-v1';
-const FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;   // installed as an app: already without the browser bars, no Fullscreen setting
 let FS_ON = false;
 try{ FS_ON = FS_OK && localStorage.getItem(LS_FS) === '1'; }catch(e){}
 const inFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);   // the page's full screen (not F11)
