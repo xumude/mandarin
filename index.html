@@ -410,7 +410,7 @@
   .rp-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; }
   .rp-stat{ border:1px solid var(--border); border-radius:12px; padding:10px 6px; text-align:center; }
   .rp-num{ font-size:1.35rem; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; }
-  .rp-fl svg{ width:.75em; height:1.2em; color:var(--accent); vertical-align:-.17em; margin:-.3em 5px -.1em 0; }   /* the streak's flame, as in Learn (cut to its ink), a little taller than the number; the box keeps its height */
+  .rp-fl svg{ width:.75em; height:1.2em; color:var(--accent); vertical-align:-.08em; margin:-.4em 5px 0 0; }   /* the streak's flame, as in Learn (cut to its ink), a little taller than the number; the box keeps its height */
   .rp-lbl{ font-size:.68rem; color:var(--sub); margin-top:2px; }
   .rp-h{ font-size:.72rem; color:var(--sub); margin:0 0 8px; }
   .rp-sec{ margin-bottom:18px; }
@@ -6029,8 +6029,23 @@ function azInfo(t){
   if(t.py) return {py: t.py, m: azParts(t.w, t.py), unk: true};
   const c = azChar(t.w); return {py: c.syl || '', m: c.m || '—', unk: true};
 }
+// 一 / 不 change tone across words too (不去 bú qù, 一個 yí ge), when the pinyin is shown as said: as in the reading texts (xlPinyin)
+function azSandhi(toks, info){
+  if(PY_MODE === 'dict') return;
+  let run = [];
+  const flush = () => { const said = toneSandhi(run.map(f => f.c), run.map(f => f.sy[f.j].replace(/^·/, ''))); run.forEach((f, n) => { if(said[n] !== f.sy[f.j].replace(/^·/, '')) f.sy[f.j] = said[n]; }); run = []; };
+  toks.forEach((t, i) => {
+    const f = info[i], ch = [...t.w], sy = f && f.py ? f.py.split(' ') : [];
+    if(!f || sy.length !== ch.length){ flush(); return; }   // punctuation, or pinyin that does not line up with the characters
+    ch.forEach((c, j) => run.push({c, sy, j}));
+    f.sy = sy;
+  });
+  flush();
+  info.forEach(f => { if(f && f.sy) f.py = f.sy.join(' '); });
+}
 function azSentHTML(s){
   const toks = azTokens(s), info = toks.map(t => t.x ? null : azInfo(t));
+  azSandhi(toks, info);
   // the words in the sentence's order, each a button: pinyin above, meaning below; one that is no card is greyed out
   const words = toks.map((t, i) => {
     if(t.x) return /\S/.test(t.w) ? `<span class="az-x" lang="zh-TW">${esc(t.w.trim())}</span>` : '';
