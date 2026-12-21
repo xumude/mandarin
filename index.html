@@ -8525,7 +8525,7 @@ const XM_KINDS = {
       part: {N: ['Sentence → picture', 'Picture → sentence', 'Short dialogue'], A: ['Picture description', 'Dialogue → picture', 'Dialogue → picture', 'Dialogue'], B: ['Dialogue', 'Monologue']},
       ask: {N: ['Which picture matches what you hear?', 'Which sentence matches the picture?', 'Choose the right answer.'], A: ['Choose the answer that fits the picture.', 'Which picture matches the dialogue?', 'Which picture answers the question?', 'Choose the right answer.'], B: ['Choose the right answer.', 'Choose the right answer.']}}
 };
-const XM_SIM_N = 35, XM_SIM_MIN_N = 25, XL_ANS_S = 10;   // listening: no clock for the whole test; each question 10 s once its recording has played, then the next (as in the CAT)   // like the CAT: about 35 questions (25–40); 60 minutes for reading, 50 for listening
+const XM_SIM_N = 35, XM_SIM_MIN_N = 25, XL_ANS_S = 10;   // listening: no clock for the whole test; each question its recording's length and 10 s, counted from when it starts, then the next (as in the CAT)   // like the CAT: about 35 questions (25–40); 60 minutes for reading, 50 for listening
 let XM_KIND = 'r', XM_K = XM_KINDS.r, XM_DATA_K = XM_DATA, XM_LS = '', XM_RUN = '', XM_BOOKS = [], XM_SIM_BOOKS = [], XM_SIM_MIN = 60, XM_PART = {}, XM_ASK = {};
 // correct answers out of 50 → scaled score
 const XM_SCALE = [0, 10, 10, 10, 13, 16, 19, 21, 23, 25, 27, 29, 31, 32, 34, 35, 37, 38, 39, 41, 42, 43, 45, 46, 47, 48, 49, 51, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 66, 68, 70, 71, 72, 73, 74, 76, 78, 79, 80];
@@ -9143,7 +9143,7 @@ function xlAuto(bk, i, prev){
   if(XM_KIND !== 'l') return;
   const it = xmIt(bk, i), same = prev && prev.bk === bk && it[4] && xmIt(prev.bk, prev.i)[4] === it[4];
   const r = XR;
-  if(r && r.sim && !r.done) r.qMax = Date.now() + 8e3 + xlLines(bk, it, same).reduce((n, [, t]) => n + t.length, 0) * 400;   // about the recording's length, and more
+  if(r && r.sim && !r.done && r.qWait) r.qEnd = Date.now() + 250 + xlDur(bk, it, same) + XL_ANS_S * 1e3;   // the clock starts with the recording
   setTimeout(() => { if(XR && xmBody.querySelector('.xl-pb')){ xlPlay(bk, i, same); if(r && r === XR && r.qWait) r.qPlay = true; } }, 250);
 }
 function xmShow(html, foot){
@@ -9265,8 +9265,7 @@ document.addEventListener('visibilitychange', () => { if(document.hidden && XR){
 function xmSimTick(){
   const r = XR; if(!r || !r.sim || r.done){ clearInterval(xmTick); return; }
   if(r.paused) return;
-  if(XM_KIND === 'l'){   // listening: this question's 10 s, counted from the end of its recording; then on, with the answer picked (if any)
-    if(r.qWait && Date.now() > r.qMax) xlArm();   // no sound came (no voice, a blocked start): counted from about when it would have ended
+  if(XM_KIND === 'l'){   // listening: this question's time (its recording and 10 s), from when the recording starts; then on, with the answer picked (if any)
     if(r.qEnd == null){ xmTimerEl.textContent = ''; return; }
     const ql = Math.max(0, r.qEnd - Date.now());
     xmTimerEl.textContent = xmClock(Math.ceil(ql / 1e3) * 1e3); xmTimerEl.classList.toggle('low', ql <= 3e3);
@@ -9300,8 +9299,13 @@ function xmSimNext(){
   r.qWait = XM_KIND === 'l'; r.qEnd = null; r.qPlay = false; xmTimerEl.textContent = '';
   xlAuto(r.cur.bk, r.cur.i, prev);
 }
-// listening: the 10 s start when the recording first stops (played to its end, or stopped); one played again is cut off when they run out
-function xlArm(){ const r = XR; if(!r || !r.qWait) return; r.qWait = false; r.qPlay = false; r.qEnd = Date.now() + XL_ANS_S * 1e3; }
+// listening: the time runs from when the recording starts (its length and 10 s); a voice slower than reckoned still leaves 10 s after it first stops.
+// One played again is cut off when the time runs out
+function xlArm(){ const r = XR; if(!r || !r.qWait) return; r.qWait = false; r.qPlay = false; r.qEnd = Math.max(r.qEnd || 0, Date.now() + XL_ANS_S * 1e3); }
+function xlDur(bk, it, onlyQ){   // how long a question's recording lasts (ms): the test's own, or the voice reckoned by the length of the text
+  if(xaHas(bk)){ const a = XL_AUD[bk], g = it[4] && a.p[it[4]], segs = [g && !onlyQ ? g : null, a.q[it[0]]].filter(Boolean); return segs.reduce((n, [st, e]) => n + (e - st) * 1e3 + 350, 0); }
+  const ls = xlLines(bk, it, onlyQ); return ls.reduce((n, [, t]) => n + t.length * 280 / (.9 * TTS_SPEEDS[SPEED]) + 400, 0);
+}
 function xmSimTimeUp(){
   const r = XR; if(!r || r.done) return;
   if(r.sel != null){ xmSimConfirm(); return; }
