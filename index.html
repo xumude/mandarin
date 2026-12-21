@@ -8525,7 +8525,7 @@ const XM_KINDS = {
       part: {N: ['Sentence → picture', 'Picture → sentence', 'Short dialogue'], A: ['Picture description', 'Dialogue → picture', 'Dialogue → picture', 'Dialogue'], B: ['Dialogue', 'Monologue']},
       ask: {N: ['Which picture matches what you hear?', 'Which sentence matches the picture?', 'Choose the right answer.'], A: ['Choose the answer that fits the picture.', 'Which picture matches the dialogue?', 'Which picture answers the question?', 'Choose the right answer.'], B: ['Choose the right answer.', 'Choose the right answer.']}}
 };
-const XM_SIM_N = 35, XM_SIM_MIN_N = 25;   // like the CAT: about 35 questions (25–40); 60 minutes for reading, 50 for listening
+const XM_SIM_N = 35, XM_SIM_MIN_N = 25, XL_ANS_S = 10;   // listening: no clock for the whole test; each question 10 s once its recording has played, then the next (as in the CAT)   // like the CAT: about 35 questions (25–40); 60 minutes for reading, 50 for listening
 let XM_KIND = 'r', XM_K = XM_KINDS.r, XM_DATA_K = XM_DATA, XM_LS = '', XM_RUN = '', XM_BOOKS = [], XM_SIM_BOOKS = [], XM_SIM_MIN = 60, XM_PART = {}, XM_ASK = {};
 // correct answers out of 50 → scaled score
 const XM_SCALE = [0, 10, 10, 10, 13, 16, 19, 21, 23, 25, 27, 29, 31, 32, 34, 35, 37, 38, 39, 41, 42, 43, 45, 46, 47, 48, 49, 51, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 66, 68, 70, 71, 72, 73, 74, 76, 78, 79, 80];
@@ -8546,7 +8546,7 @@ Object.assign(ID_TEXT, { "Mock tests from SC-TOP, with explanations": "Soal lati
   "End the test?": "Akhiri ujian?", "End": "Akhiri", "Leave": "Keluar",
   "Score": "Skor", "Right": "Benar", "Answered": "Dijawab", "Time": "Waktu", "Level {0}": "Level {0}",
   "Review the answers": "Lihat pembahasan", "Back": "Kembali", "Swipe left for the TOCFL test 考": "Geser ke kiri untuk ujian TOCFL 考", "Swipe right to go back to the cards": "Geser ke kanan untuk kembali ke kartu",
-  "Previous": "Sebelumnya", "Reset {0}?": "Reset {0}?", "All your answers in this volume will be cleared.": "Semua jawabanmu di volume ini akan dihapus.", "{0} reset": "{0} direset", "Last result: {0}": "Hasil terakhir: {0}", "{0}/{1} done · {2} right": "{0}/{1} dikerjakan · {2} benar", "{0} questions": "{0} soal", "Continue the test": "Lanjutkan ujian", "{0}/{1} answered · {2} left": "{0}/{1} dijawab · sisa {2}", "Start a new test": "Mulai ujian baru", "Like the real test: the explanations come at the end, with your score (0–700) and level.": "Seperti ujian asli: pembahasan baru di akhir, lengkap dengan skor (0–700) dan level.", "min": "menit", "questions": "soal", "Pick a volume. Answer one question at a time; the explanation comes right after.": "Pilih volume. Jawab satu per satu, pembahasan langsung muncul setelahnya.", "Start a new test?": "Mulai ujian baru?", "The paused test will be lost.": "Ujian yang dijeda akan hilang.", "Test paused": "Ujian dijeda", "The clock is stopped. Your answers are kept, even if you close the app.": "Waktu berhenti. Jawabanmu tetap tersimpan, walaupun aplikasinya ditutup.", "Save and exit": "Simpan & keluar", "End the test and see the score": "Akhiri ujian & lihat skor", "Pause": "Jeda", "Reading score": "Skor membaca", "Fewer than {0} answers: the score is lowered in proportion.": "Kurang dari {0} jawaban: skornya dikurangi sebanding.", "With fewer than {0} answers the score is lowered in proportion.": "Kalau jawabanmu kurang dari {0}, skornya dikurangi sebanding.", "Start the test": "Mulai ujian"});
+  "Previous": "Sebelumnya", "{0}/{1} answered": "{0}/{1} terjawab", "{0} s per question": "{0} dtk per soal", "Reset {0}?": "Reset {0}?", "All your answers in this volume will be cleared.": "Semua jawabanmu di volume ini akan dihapus.", "{0} reset": "{0} direset", "Last result: {0}": "Hasil terakhir: {0}", "{0}/{1} done · {2} right": "{0}/{1} dikerjakan · {2} benar", "{0} questions": "{0} soal", "Continue the test": "Lanjutkan ujian", "{0}/{1} answered · {2} left": "{0}/{1} dijawab · sisa {2}", "Start a new test": "Mulai ujian baru", "Like the real test: the explanations come at the end, with your score (0–700) and level.": "Seperti ujian asli: pembahasan baru di akhir, lengkap dengan skor (0–700) dan level.", "min": "menit", "questions": "soal", "Pick a volume. Answer one question at a time; the explanation comes right after.": "Pilih volume. Jawab satu per satu, pembahasan langsung muncul setelahnya.", "Start a new test?": "Mulai ujian baru?", "The paused test will be lost.": "Ujian yang dijeda akan hilang.", "Test paused": "Ujian dijeda", "The clock is stopped. Your answers are kept, even if you close the app.": "Waktu berhenti. Jawabanmu tetap tersimpan, walaupun aplikasinya ditutup.", "Save and exit": "Simpan & keluar", "End the test and see the score": "Akhiri ujian & lihat skor", "Pause": "Jeda", "Reading score": "Skor membaca", "Fewer than {0} answers: the score is lowered in proportion.": "Kurang dari {0} jawaban: skornya dikurangi sebanding.", "With fewer than {0} answers the score is lowered in proportion.": "Kalau jawabanmu kurang dari {0}, skornya dikurangi sebanding.", "Start the test": "Mulai ujian"});
 
 function xmLoad(){ try{ const s = JSON.parse(localStorage.getItem(XM_LS) || '{}'); return {p: s.p || {}, h: s.h || []}; }catch(e){ return {p: {}, h: []}; } }
 function xmSaveSt(s){ try{ localStorage.setItem(XM_LS, JSON.stringify(s)); }catch(e){} }
@@ -8707,7 +8707,7 @@ function xmRender(){
     return `<button type="button" class="xm-book${done === its.length ? ' done' : ''}" data-bk="${bk}"${off}><span class="ln-seal">V${bk[1]}</span><span class="xm-bt"><b>${tx('Vol. {0}', bk[1])}</b><i><u style="width:${done / its.length * 100}%"></u></i><small>${done ? tx('{0}/{1} done · {2} right', done, its.length, right) : tx('{0} questions', its.length)}</small></span>${go}</button>`;
   }).join('');
   const sim = saved
-    ? `<button type="button" class="cf-btn cf-yes xm-cta" data-resume="1">${tx('Continue the test')}<small>${tx('{0}/{1} answered · {2} left', saved.resp.length, XM_SIM_N, xmClock(saved.left))}</small></button>
+    ? `<button type="button" class="cf-btn cf-yes xm-cta" data-resume="1">${tx('Continue the test')}<small>${XM_KIND === 'l' ? tx('{0}/{1} answered', saved.resp.length, XM_SIM_N) : tx('{0}/{1} answered · {2} left', saved.resp.length, XM_SIM_N, xmClock(saved.left))}</small></button>
        <button type="button" class="cf-btn xm-cta2" data-sim="1">${tx('Start a new test')}</button>`
     : `<button type="button" class="cf-btn cf-yes xm-cta" data-sim="1">${tx('Start the test')}</button>`;
   const simH = rsReady(XM_KIND) ? sim : sim.replace(/data-(sim|resume)="1"/g, m => m + ' disabled');
@@ -8716,7 +8716,7 @@ function xmRender(){
   xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL mock test')} <span lang="zh-TW">模擬測驗</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
     <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : rsCard('r')}
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: the explanations come at the end, with your score (0–700) and level.')}</p></div></div>
-      <div class="xm-chips"><span>⏱ ${XM_SIM_MIN} ${tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
+      <div class="xm-chips"><span>⏱ ${XM_KIND === 'l' ? tx('{0} s per question', XL_ANS_S) : XM_SIM_MIN + ' ' + tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
       ${simH}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">2</span><div><h3>${tx('Practice with explanations')}</h3><p>${tx('Pick a volume. Answer one question at a time; the explanation comes right after.')}</p></div></div>
       ${sec('NOVICE · N1–N2', books('N'))}${sec('BAND A · A1–A2', books('A'))}${sec('BAND B · B1–B2', books('B'))}</div>
@@ -8968,6 +8968,7 @@ function xlScript(bk, it){   // the first part of the explanation's box: the lin
 // read aloud by the phone's voice (the recordings come later): a man lower, a woman higher, the rest in between
 let xlSeq = 0;
 function xlStop(){
+  if(XR && XR.qPlay) xlArm();   // a test's question: its recording has stopped, its 10 s start
   xlSeq++; try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   clearInterval(xaPoll); try{ if(!xaEl.paused){ xaEl.pause(); setAudioSession(); } }catch(e){}
   xmBody.querySelectorAll('.xl-pb').forEach(b => { b.classList.remove('on'); b.innerHTML = W_IC.play; b.setAttribute('aria-label', tx('Play')); });
@@ -9141,7 +9142,9 @@ xaScan().then(() => { if(XM_KIND === 'l') xmRender(); });
 function xlAuto(bk, i, prev){
   if(XM_KIND !== 'l') return;
   const it = xmIt(bk, i), same = prev && prev.bk === bk && it[4] && xmIt(prev.bk, prev.i)[4] === it[4];
-  setTimeout(() => { if(XR && xmBody.querySelector('.xl-pb')) xlPlay(bk, i, same); }, 250);
+  const r = XR;
+  if(r && r.sim && !r.done) r.qMax = Date.now() + 8e3 + xlLines(bk, it, same).reduce((n, [, t]) => n + t.length, 0) * 400;   // about the recording's length, and more
+  setTimeout(() => { if(XR && xmBody.querySelector('.xl-pb')){ xlPlay(bk, i, same); if(r && r === XR && r.qWait) r.qPlay = true; } }, 250);
 }
 function xmShow(html, foot){
   xlStop();
@@ -9202,9 +9205,9 @@ function xmNovScore(right, n){
 // Simulation
 function xmStartSim(){
   const units = xmUnits(XM_SIM_BOOKS);
-  XR = {sim: true, units, used: new Set(), queue: [], resp: [], theta: XM_MU, end: Date.now() + XM_SIM_MIN * 60e3, sel: null, cur: null, done: false, paused: false};
+  XR = {sim: true, units, used: new Set(), queue: [], resp: [], theta: XM_MU, end: Date.now() + XM_SIM_MIN * 60e3, el: 0, t0: Date.now(), sel: null, cur: null, done: false, paused: false};
   xmRunDrop(); xmOpen(); xmPauseBtn(true); xmSimNext(); xmRunSave();
-  clearInterval(xmTick); xmTick = setInterval(xmSimTick, 500); xmSimTick();
+  clearInterval(xmTick); xmTick = setInterval(xmSimTick, 200); xmSimTick();
 }
 // a test in progress is kept in this browser (after every answer and on pause), so it can go on later
 function xmUseKind(k){
@@ -9222,17 +9225,18 @@ function xmLoadK(k){ try{ const s = JSON.parse(localStorage.getItem(XM_KINDS[k].
 function xmRunLoadK(k){ try{ const r = JSON.parse(localStorage.getItem(XM_KINDS[k].run) || 'null'); return r && r.resp && r.cur ? r : null; }catch(e){ return null; } }
 function xmRunLoad(){ try{ const r = JSON.parse(localStorage.getItem(XM_RUN) || 'null'); return r && r.resp && r.cur ? r : null; }catch(e){ return null; } }
 function xmRunDrop(){ try{ localStorage.removeItem(XM_RUN); }catch(e){} }
+const xmEl = r => r.el + (r.paused ? 0 : Date.now() - r.t0);   // the time spent on the test so far (pauses left out)
 function xmRunSave(){
   const r = XR; if(!r || !r.sim || r.done || !r.cur) return;
   const left = r.paused ? r.left : Math.max(0, r.end - Date.now());
-  try{ localStorage.setItem(XM_RUN, JSON.stringify({resp: r.resp, queue: r.queue, used: [...r.used], cur: r.cur, theta: r.theta, left})); }catch(e){}
+  try{ localStorage.setItem(XM_RUN, JSON.stringify({resp: r.resp, queue: r.queue, used: [...r.used], cur: r.cur, theta: r.theta, left, el: xmEl(r)})); }catch(e){}
 }
 function xmResumeSim(){
   const d = xmRunLoad(); if(!d) return;
-  XR = {sim: true, units: xmUnits(XM_SIM_BOOKS), used: new Set(d.used), queue: d.queue, resp: d.resp, theta: d.theta, end: Date.now() + d.left, sel: null, cur: null, done: false, paused: false};
+  XR = {sim: true, units: xmUnits(XM_SIM_BOOKS), used: new Set(d.used), queue: d.queue, resp: d.resp, theta: d.theta, end: Date.now() + d.left, el: d.el || 0, t0: Date.now(), sel: null, cur: null, done: false, paused: false};
   xmOpen(); xmPauseBtn(true);
   XR.queue.unshift(d.cur); xmSimNext();
-  clearInterval(xmTick); xmTick = setInterval(xmSimTick, 500); xmSimTick();
+  clearInterval(xmTick); xmTick = setInterval(xmSimTick, 200); xmSimTick();
 }
 // in a simulation the top-left button pauses (two bars, the size of the ✕); on the pause screen and elsewhere it is ✕
 const xmCloseEl = document.getElementById('xmClose');
@@ -9245,21 +9249,30 @@ function xmPauseBtn(on){   // true: pause (two bars); 'play': resume (a triangle
 // pause: the clock stops and the question is hidden; go on, keep it for later, or end it now
 function xmPause(){
   const r = XR; if(!r || !r.sim || r.done || r.paused) return;
-  r.paused = true; r.left = Math.max(0, r.end - Date.now()); xmRunSave(); xmPauseBtn('play');
-  xmTimerEl.textContent = xmClock(r.left);
-  xmShow(`<div class="xm-res xm-pz"><div class="xm-pzi">❚❚</div><div class="xm-lv">${tx('Test paused')}<span>${tx('{0}/{1} answered · {2} left', r.resp.length, XM_SIM_N, xmClock(r.left))}</span></div>
+  r.el = xmEl(r); r.paused = true; r.left = Math.max(0, r.end - Date.now()); xmRunSave(); xmPauseBtn('play');
+  const LI = XM_KIND === 'l';   // listening: no clock for the whole test (the question is asked again on going on)
+  xmTimerEl.textContent = LI ? '' : xmClock(r.left);
+  xmShow(`<div class="xm-res xm-pz"><div class="xm-pzi">❚❚</div><div class="xm-lv">${tx('Test paused')}<span>${LI ? tx('{0}/{1} answered', r.resp.length, XM_SIM_N) : tx('{0}/{1} answered · {2} left', r.resp.length, XM_SIM_N, xmClock(r.left))}</span></div>
     <p>${tx('The clock is stopped. Your answers are kept, even if you close the app.')}</p>
     <div class="xm-pzb"><button type="button" class="cf-btn cf-yes" id="xmGoOn">${tx('Continue')}</button><button type="button" class="cf-btn" id="xmLater">${tx('Save and exit')}</button><button type="button" class="cf-btn cf-danger" id="xmEndNow">${tx('End the test and see the score')}</button></div></div>`, '');
 }
 function xmUnpause(){
   const r = XR; if(!r || !r.paused) return;
-  r.paused = false; r.end = Date.now() + r.left;
+  r.paused = false; r.end = Date.now() + r.left; r.t0 = Date.now();
   r.queue.unshift(r.cur); xmSimNext(); xmSimTick();
 }
 document.addEventListener('visibilitychange', () => { if(document.hidden && XR){ if(XR.sim && !XR.done && !XR.paused) xmPause(); else xlStop(); } });   // the phone locked, another app: the clock stops
 function xmSimTick(){
   const r = XR; if(!r || !r.sim || r.done){ clearInterval(xmTick); return; }
   if(r.paused) return;
+  if(XM_KIND === 'l'){   // listening: this question's 10 s, counted from the end of its recording; then on, with the answer picked (if any)
+    if(r.qWait && Date.now() > r.qMax) xlArm();   // no sound came (no voice, a blocked start): counted from about when it would have ended
+    if(r.qEnd == null){ xmTimerEl.textContent = ''; return; }
+    const ql = Math.max(0, r.qEnd - Date.now());
+    xmTimerEl.textContent = xmClock(Math.ceil(ql / 1e3) * 1e3); xmTimerEl.classList.toggle('low', ql <= 3e3);
+    if(!ql) xmSimTimeUp();
+    return;
+  }
   const left = Math.max(0, r.end - Date.now());
   xmTimerEl.textContent = xmClock(left);
   xmTimerEl.classList.toggle('low', left < 5 * 60e3);
@@ -9284,7 +9297,18 @@ function xmSimNext(){
   const prev = r.cur; r.cur = r.queue.shift(); r.sel = null; xmPauseBtn(true);
   xmBar.style.width = (r.resp.length / XM_SIM_N * 100) + '%';
   xmShow(xmQHTML(r.cur.bk, r.cur.i, null, false), xmFootBtn(tx('Continue'), 'xmNext', true));
+  r.qWait = XM_KIND === 'l'; r.qEnd = null; r.qPlay = false; xmTimerEl.textContent = '';
   xlAuto(r.cur.bk, r.cur.i, prev);
+}
+// listening: the 10 s start when the recording first stops (played to its end, or stopped); one played again is cut off when they run out
+function xlArm(){ const r = XR; if(!r || !r.qWait) return; r.qWait = false; r.qPlay = false; r.qEnd = Date.now() + XL_ANS_S * 1e3; }
+function xmSimTimeUp(){
+  const r = XR; if(!r || r.done) return;
+  if(r.sel != null){ xmSimConfirm(); return; }
+  const it = xmIt(r.cur.bk, r.cur.i);   // nothing picked: a wrong answer
+  r.resp.push({bk: r.cur.bk, i: r.cur.i, sel: null, ok: false, b: xmDiff(r.cur.bk, it)});
+  r.theta = xmTheta(r.resp, XM_MU);
+  xmSimNext(); xmRunSave();
 }
 function xmSimSelect(k){
   const r = XR; r.sel = k;
@@ -9304,7 +9328,7 @@ function xmSimFinish(){
   // fewer than 25 answers: the score is lowered in proportion, as in the CAT
   const n = r.resp.length, raw = n ? xmToScale(r.theta) : 0, score = Math.round(raw * Math.min(1, n / XM_SIM_MIN_N));
   const lv = xmLevel(score), right = r.resp.filter(x => x.ok).length;
-  const mins = Math.round((XM_SIM_MIN * 60e3 - (r.paused ? r.left : Math.max(0, r.end - Date.now()))) / 60e3);
+  const mins = Math.round((XM_KIND === 'l' ? xmEl(r) : XM_SIM_MIN * 60e3 - (r.paused ? r.left : Math.max(0, r.end - Date.now()))) / 60e3);
   xmRunDrop(); xmPauseBtn(false);
   const s = xmLoad(); s.h.unshift({v: 700, k: lv.k, score, right, n: r.resp.length, d: Date.now()}); s.h = s.h.slice(0, 20); xmSaveSt(s);
   r.res = {lv, right, mins};
