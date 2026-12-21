@@ -9296,7 +9296,7 @@ function xmSimNext(){
   const prev = r.cur; r.cur = r.queue.shift(); r.sel = null; xmPauseBtn(true);
   xmBar.style.width = (r.resp.length / XM_SIM_N * 100) + '%';
   xmShow(xmQHTML(r.cur.bk, r.cur.i, null, false), xmFootBtn(tx('Continue'), 'xmNext', true));
-  r.qWait = XM_KIND === 'l'; r.qEnd = null; r.qPlay = false; xmTimerEl.textContent = '';
+  r.qWait = XM_KIND === 'l'; r.qEnd = null; r.qPlay = false;   // the clock keeps its place (the bar beside it does not jump): xlAuto sets the new time at once
   xlAuto(r.cur.bk, r.cur.i, prev);
 }
 // listening: the time runs from when the recording starts (its length and 10 s); a voice slower than reckoned still leaves 10 s after it first stops.
