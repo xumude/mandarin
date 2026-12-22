@@ -8485,9 +8485,11 @@ window.addEventListener('wheel', e => {
   else if(xo && lnWAcc < -110){ lnWAcc = -1e4; closeExam(); }
 }, {passive: true});
 // the first times: a hint, as there is no button
-// swipe hints, at each open: 1 on the cards (both ways), and 1 in Path or the TOCFL test (the way back)
+// swipe hints, at each start of the app: 1 on the cards (both ways), and 1 in Path and in the TOCFL test (the way back), each once
 try{ localStorage.removeItem('tocfl-swipe-hint-v1'); }catch(e){}   // (they once showed only twice: that count is gone)
+const lnHinted = new Set();   // each hint once while the app is open; opened again, they show again
 function lnHint(which){
+  if(lnHinted.has(which)) return; lnHinted.add(which);
   const msg = {back: 'Swipe left to go back to the cards', xback: 'Swipe right to go back to the cards'}[which] || 'Swipe left or right to change mode';
   setTimeout(() => toast(tx(msg)), 500);   // right after the page or the panel shows, the same for all
 }
