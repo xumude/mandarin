@@ -8489,7 +8489,7 @@ window.addEventListener('wheel', e => {
 try{ localStorage.removeItem('tocfl-swipe-hint-v1'); }catch(e){}   // (they once showed only twice: that count is gone)
 function lnHint(which){
   const msg = {back: 'Swipe left to go back to the cards', xback: 'Swipe right to go back to the cards'}[which] || 'Swipe left or right to change mode';
-  setTimeout(() => toast(tx(msg)), which === 'open' ? 600 : 500);   // right after the page shows
+  setTimeout(() => toast(tx(msg)), 500);   // right after the page or the panel shows, the same for all
 }
 lnHint('open');
 lnWrap.addEventListener('click', e => {
