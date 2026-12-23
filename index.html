@@ -8409,7 +8409,8 @@ function lnScrollToCur(){
   if(c && c.closest('.ln-path.shut')) c = c.closest('.ln-path').previousElementSibling;   // its unit closed: the unit's head instead
   learnEl.scrollTop = c ? Math.max(0, learnEl.scrollTop + c.getBoundingClientRect().top - learnEl.getBoundingClientRect().top - learnEl.clientHeight / 2 + 30) : 0;   // measured on screen (offsetTop is only inside its unit)
 }
-function lnShow(){ lnRender(); learnEl.style.visibility = 'visible'; lnScrollToCur(); lnTlFit(); lnTlSpot(); }
+function lnShow(){ lnRender(); lnDl(); learnEl.style.visibility = 'visible';   // lnDl: covered already as the swipe starts, so nothing of Path peeks in before it is in
+  lnScrollToCur(); lnTlFit(); lnTlSpot(); }
 // the header's "My unit" button: glides down (or up) to the lesson open now
 function lnJump(){
   const c = lnWrap.querySelector('.ln-node.cur'), sh = c && c.closest('.ln-path.shut');
