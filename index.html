@@ -2116,11 +2116,13 @@ function isLearnGroup(name){ return name === '\u{1F393}'; }
 function lnAnyDone(){ try{ const s = JSON.parse(localStorage.getItem('tocfl-learn-v1') || '{}'); return !!(s.done && Object.keys(s.done).length); }catch(e){ return false; } }
 const MASCOT_IMG = (() => { const o = {}; document.querySelectorAll('script.mascotImg').forEach(e => Object.assign(o, JSON.parse(e.textContent))); return o; })();   // the bear's pictures: in their own blocks, so loading shows progress through them
 // the bear's moves in a lesson (the hop, sad): on the website a part of their own, fetched the first time Path opens
-let mascotPartOk = !PARTS || !PARTS.mascot, mascotPartP = null;
+let mascotPartOk = !PARTS || !PARTS.mascot, mascotPartP = null, mascotGot = 0;
+const mascotProg = new Set();   // who shows its progress (the ring over Path), also when the fetch began before it (quietly, after opening)
 function mascotPart(prog){
   if(mascotPartOk) return Promise.resolve();
-  return mascotPartP || (mascotPartP = partText('mascot', prog).then(t => { Object.assign(MASCOT_IMG, JSON.parse(t)); mascotPartOk = true; },
-    e => { mascotPartP = null; throw e; }));
+  if(prog){ mascotProg.add(prog); prog(mascotGot); }
+  return mascotPartP || (mascotPartP = partText('mascot', got => { mascotGot = got; mascotProg.forEach(f => f(got)); }).then(t => { Object.assign(MASCOT_IMG, JSON.parse(t)); mascotPartOk = true; },
+    e => { mascotPartP = null; mascotGot = 0; throw e; }));
 }
 // ---------- the mascot: one component for the whole app ----------
 // <tocfl-mascot pose="idle | talking | happy | celebrating | sad | waving" variant="bear | brown">
@@ -8443,9 +8445,10 @@ function lnDl(){   // Path opened before that was done: the same loading ring as
   const fg = d.querySelector('.fg'), pct = d.querySelector('.pct');
   const set = v => { fg.style.strokeDashoffset = (263.9 * (1 - v / 100)).toFixed(1); pct.textContent = Math.round(v) + '%'; };
   const end = () => { d.classList.add('out'); setTimeout(() => d.remove(), 300); };
-  mascotPart(got => set(Math.min(99, got / PARTS.mascot.s * 100))).then(() => {
-    set(100); setTimeout(() => { end(); if(mascotMine() === 'brown'){ mascotBrownSoon = false; mascotBrownWarm(); } if(learnEl.classList.contains('on')) lnHint('back'); }, 150);
-  }, () => { end(); toast(tx('Download failed. Check your connection and try again.')); closeLearn(); });
+  const prog = got => set(Math.min(99, got / PARTS.mascot.s * 100));
+  mascotPart(prog).then(() => {
+    mascotProg.delete(prog); set(100); setTimeout(() => { end(); if(mascotMine() === 'brown'){ mascotBrownSoon = false; mascotBrownWarm(); } if(learnEl.classList.contains('on')) lnHint('back'); }, 150);
+  }, () => { mascotProg.delete(prog); end(); toast(tx('Download failed. Check your connection and try again.')); closeLearn(); });
 }
 function closeLearn(){ lnSettle(false); }
 // may a swipe start now? Not over a dialog, a card's details, the TOCFL test, the quiz, or a text box (a lesson: yes, it goes with Learn)
