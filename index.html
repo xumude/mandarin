@@ -467,9 +467,8 @@
   .st-txt{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .st-chev{ position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:1.15rem; line-height:1; font-weight:400; color:var(--sub); }
   .seg button.on{ background:var(--accent); color:#fff; }
-  .seg button.st-dl{ position:relative; overflow:hidden; line-height:1.2; padding:5px 4px; }
-  .seg button.st-dl small{ display:block; font-size:.68rem; font-weight:500; opacity:.7; }
-  .seg button.st-dl u{ position:absolute; left:0; top:0; bottom:0; background:var(--accent); opacity:.28; transition:width .2s; }
+  .seg button.st-dl{ font-variant-numeric:tabular-nums; }
+  .st-dl-ic{ font-weight:500; color:var(--sub); }
   .seg button:disabled{ opacity:.45; cursor:default; }
   /* quiz, card not answered yet with its word hidden: a plain card with just its level / group name */
   .card.q-mask .hanzi.q-hidden{ color:var(--sub); font-size:1.6rem; font-weight:700; line-height:1.2; padding:0 6px; word-break:break-word; }   /* shows the level / group name instead of the word */
@@ -7966,10 +7965,10 @@ function openSettings(orig){
   if(FS_OK) pick('stFs', v => { d.fs = v === 'on'; });
   if(HAS_TTS) pick('stSound', v => { d.sound = v === 'on'; }, true);
   pick('stPy', v => { d.py = v; });
-  // 楷體 on the website: downloaded first, from its own button (its size under it, then its progress); chosen once it is in
+  // 楷體 on the website: downloaded first, from its own button (an arrow beside it, then its percent); chosen once it is in
   const kb = document.querySelector('#stFont [data-v="kai"]');
   const kaiBtn = () => { if(!kb) return; kb.classList.toggle('st-dl', !hzKaiOK);
-    kb.innerHTML = hzKaiOK ? '楷體' : hzKaiJob ? `<u style="width:${hzKaiJob.got / PARTS.kai.s * 100}%"></u>楷體<small>${Math.round(hzKaiJob.got / PARTS.kai.s * 100)}%</small>` : `楷體<small>↓ ${xaMB(PARTS.kai.s)}</small>`; };
+    kb.innerHTML = hzKaiOK ? '楷體' : hzKaiJob ? `${Math.round(hzKaiJob.got / PARTS.kai.s * 100)}%` : '楷體 <span class="st-dl-ic" aria-hidden="true">↓</span>'; };   // not here yet: an arrow beside it; downloading: only its percent
   if(!hzKaiOK) kaiBtn();
   document.getElementById('stFont').addEventListener('click', e => {
     if(hzKaiOK || e.target.closest('button') !== kb) return;
