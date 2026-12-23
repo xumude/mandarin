@@ -468,7 +468,8 @@
   .st-chev{ position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:1.15rem; line-height:1; font-weight:400; color:var(--sub); }
   .seg button.on{ background:var(--accent); color:#fff; }
   .seg button.st-dl{ font-variant-numeric:tabular-nums; }
-  .st-dl-ic{ font-weight:500; color:var(--sub); }
+  .st-dl-ic{ display:inline-block; width:15px; height:15px; vertical-align:-2px; margin-left:5px; color:var(--sub); }
+  .st-dl-ic svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .seg button:disabled{ opacity:.45; cursor:default; }
   /* quiz, card not answered yet with its word hidden: a plain card with just its level / group name */
   .card.q-mask .hanzi.q-hidden{ color:var(--sub); font-size:1.6rem; font-weight:700; line-height:1.2; padding:0 6px; word-break:break-word; }   /* shows the level / group name instead of the word */
@@ -7968,7 +7969,7 @@ function openSettings(orig){
   // 楷體 on the website: downloaded first, from its own button (an arrow beside it, then its percent); chosen once it is in
   const kb = document.querySelector('#stFont [data-v="kai"]');
   const kaiBtn = () => { if(!kb) return; kb.classList.toggle('st-dl', !hzKaiOK);
-    kb.innerHTML = hzKaiOK ? '楷體' : hzKaiJob ? `${Math.round(hzKaiJob.got / PARTS.kai.s * 100)}%` : '楷體 <span class="st-dl-ic" aria-hidden="true">↓</span>'; };   // not here yet: an arrow beside it; downloading: only its percent
+    kb.innerHTML = hzKaiOK ? '楷體' : hzKaiJob ? `${Math.round(hzKaiJob.got / PARTS.kai.s * 100)}%` : '楷體<span class="st-dl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></span>'; };   // not here yet: an arrow beside it; downloading: only its percent
   if(!hzKaiOK) kaiBtn();
   document.getElementById('stFont').addEventListener('click', e => {
     if(hzKaiOK || e.target.closest('button') !== kb) return;
