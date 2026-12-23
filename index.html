@@ -8431,8 +8431,7 @@ function lnSettle(open){
   lnAnimT = setTimeout(() => { learnEl.classList.remove('anim'); lnShade.classList.remove('anim'); lessonEl.classList.remove('anim'); if(!open) lnSetPos(0); else lnStill(learnEl); }, 360);
 }
 function openLearn(){ if(!learnEl.classList.contains('on') && lnPos === 0) lnShow(); lnSettle(true); lnBackHint(); }
-// the first time Path opens on the website: its bear's moves are fetched, with your bear waving over the page meanwhile
-// on the website: fetched quietly soon after the app opens (from the device if kept), so Path opens with no wait
+// Path on the website: its bear's moves are a part, fetched quietly after the app opens (lnDl covers Path with a ring if it is opened before that is done)
 if(!mascotPartOk) setTimeout(() => mascotPart().catch(() => {}), 1500);
 function lnBackHint(){ if(mascotPartOk) lnHint('back'); }
 function lnDl(){   // Path opened before that was done: the same loading ring as at the start, over the page until it is in
