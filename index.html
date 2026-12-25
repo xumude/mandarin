@@ -8590,7 +8590,7 @@ Object.assign(ID_TEXT, { "Mock tests from SC-TOP, with explanations": "Soal lati
   "Which picture matches the sentence?": "Gambar mana yang sesuai dengan kalimat?", "Which sentence matches the picture?": "Kalimat mana yang sesuai dengan gambar?", "Which word fills the gap?": "Kata mana yang mengisi bagian kosong?", "Which phrase fills the gap?": "Frasa mana yang mengisi bagian kosong?",
   "Correct!": "Benar!", "Not quite": "Kurang tepat", "Continue": "Lanjut", "Results": "Hasil", "Reading score (estimate)": "Skor membaca (perkiraan)", "Below Novice 1": "Belum mencapai Novice 1", "Passing scores: Novice 1 = {0}, Novice 2 = {1} (out of 80).": "Batas lulus: Novice 1 = {0}, Novice 2 = {1} (dari 80).", "What you heard": "Yang diperdengarkan",
   "No voice for Chinese on this device": "Tidak ada suara bahasa Mandarin di perangkat ini",
-  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "All downloaded": "Semua sudah terunduh", "Choose files from this device": "Pilih file dari perangkat", "Manage": "Kelola", "Reading text": "Teks bacaan", "Character shape": "Bentuk hanzi", "No notes on this character yet": "Belum ada catatan untuk hanzi ini",  "Delete the question images?": "Hapus gambar soal?", "They are removed from this device. Tests can start again once they are downloaded.": "Gambar soal dihapus dari perangkat ini. Tes bisa dimulai lagi setelah diunduh ulang.", "Images not downloaded yet.": "Gambar soal belum diunduh.", "Images ready, {0}/{1} audio downloaded.": "Gambar soal siap, {0}/{1} audio terunduh.", "{0}/{1} audio downloaded.": "{0}/{1} audio terunduh.", "Question images": "Gambar soal", "Download all audio ({0})": "Download semua audio ({0})", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "Question images, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, works offline.": "Tersimpan di perangkat ini, bisa dipakai offline.",
+  "Download failed. Check your connection and try again.": "Download gagal. Cek koneksi lalu coba lagi.", "{0} files saved": "{0} file tersimpan", "Not enough space on this device": "Memori perangkat tidak cukup", "These are not the test’s audio files": "Ini bukan file audio tes", "Download": "Download", "All downloaded": "Semua sudah terunduh", "Choose files from this device": "Pilih file dari perangkat", "Manage": "Kelola", "Reading text": "Teks bacaan", "Character shape": "Bentuk hanzi", "No notes on this character yet": "Belum ada catatan untuk hanzi ini",  "Delete the question images?": "Hapus gambar soal?", "They are removed from this device. Tests can start again once they are downloaded.": "Gambar soal dihapus dari perangkat ini. Tes bisa dimulai lagi setelah diunduh ulang.", "Images not downloaded yet.": "Gambar soal belum diunduh.", "Images ready, {0}/{1} audio downloaded.": "Gambar soal siap, {0}/{1} audio terunduh.", "{0}/{1} audio downloaded.": "{0}/{1} audio terunduh.", "Question images": "Gambar soal", "Download all ({0})": "Download semua ({0})", "Downloading…": "Mengunduh…", "Test resources": "Bahan tes", "Ready, works offline.": "Siap, bisa dipakai offline.", "Question images, {0}.": "Gambar soal, {0}.", "Download the test resources first": "Unduh dulu bahan tesnya", "Delete the audio of {0}?": "Hapus audio {0}?", "It is removed from this device. You can download it again later.": "Audionya dihapus dari perangkat ini. Kamu bisa download lagi nanti.", "Kept on this device, works offline.": "Tersimpan di perangkat ini, bisa dipakai offline.",
   "TOCFL mock test": "Latihan ujian TOCFL", "Listening score": "Skor mendengar", "Listening score (estimate)": "Skor mendengar (perkiraan)", "reading": "membaca", "listening": "mendengar",
   "On the scale of the TOCFL {0} CAT (0–700; {1}). An estimate from the mock tests, which go up to B2: close, not exact.": "Pakai skala TOCFL CAT {0} (0–700; {1}). Ini perkiraan dari soal latihan yang hanya sampai B2: mendekati, bukan pasti.",
   "Short dialogue": "Dialog pendek", "Picture description": "Deskripsi gambar", "Dialogue → picture": "Dialog → gambar", "Dialogue": "Dialog", "Monologue": "Monolog",
@@ -8625,11 +8625,11 @@ function rsScan(){
   })).then(() => { if(examEl.classList.contains('on')) xmRender(); xaPaint(); });
 }
 function rsBar(n){ const j = rsJob[n]; document.querySelectorAll(`[data-rsj="${n}"] u`).forEach(u => { u.style.width = Math.min(100, j.got / PARTS[n].s * 100) + '%'; }); }
-function rsGet(n){
-  if(rsJob[n] || rsOK[n] || xmImgHas[n]) return;
+function rsGet(n, quiet){
+  if(rsJob[n] || rsOK[n] || xmImgHas[n]) return Promise.resolve(true);
   rsJob[n] = {got: 0}; xmRender(); xaPaint();
-  partText(n, got => { if(rsJob[n]){ rsJob[n].got = got; rsBar(n); } }).then(t => { xmImgIn(); xmPartIn(JSON.parse(t)); xmImgHas[n] = rsOK[n] = true; },
-    () => toast(tx('Download failed. Check your connection and try again.'))).then(() => { delete rsJob[n]; xmRender(); xaPaint(); });
+  return partText(n, got => { if(rsJob[n]){ rsJob[n].got = got; rsBar(n); } }).then(t => { xmImgIn(); xmPartIn(JSON.parse(t)); xmImgHas[n] = rsOK[n] = true; return true; },
+    () => { if(!quiet) toast(tx('Download failed. Check your connection and try again.')); return false; }).then(ok => { delete rsJob[n]; xmRender(); xaPaint(); return ok; });
 }
 function rsDrop(n){   // the images let go: from the device and from memory; the tests are off again until downloaded
   try{ caches.open(PART_CACHE).then(c => partURLs(n).forEach(u => c.delete(u))).catch(() => {}); }catch(e){}
@@ -9084,7 +9084,7 @@ function xaScan(){   // what is on the device; a file of an older version is let
   });
 }
 const xaMB = n => (n / 1048576).toFixed(1) + ' MB';
-async function xaGet(bk){
+async function xaGet(bk, quiet){   // true: here (or on its way); false: failed; 'full': no room on the device
   const a = XL_AUD[bk]; if(!a || xaJob[bk] || xaHas(bk)) return true;
   xaJob[bk] = {got: 0, all: a.s}; xaPaint();
   try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); }catch(e){}
@@ -9097,8 +9097,34 @@ async function xaGet(bk){
     if(blob.size !== a.s) throw new Error('size');
     await xaDo('readwrite', st => st.put(blob, a.f)); xaHave[a.f] = blob.size;
     delete xaJob[bk]; xaPaint(); return true;
-  }catch(e){ toast(tx(e && e.name === 'QuotaExceededError' ? 'Not enough space on this device' : 'Download failed. Check your connection and try again.')); }
-  delete xaJob[bk]; xaPaint(); return false;
+  }catch(e){
+    const full = !!e && e.name === 'QuotaExceededError';
+    if(full || !quiet) toast(tx(full ? 'Not enough space on this device' : 'Download failed. Check your connection and try again.'));
+    delete xaJob[bk]; xaPaint(); return full ? 'full' : false;
+  }
+}
+// all of it: the question images and every recording, one after another. One that fails is tried twice more and does not stop the rest
+let xaQ = null;   // what still waits its turn (books, and 'img')
+const xaLeft = () => [...(rsReady('l') || rsJob[rsPart('l')] ? [] : ['img']), ...XM_KINDS.l.books.filter(bk => !xaHas(bk) && !xaJob[bk])];
+const xaSize = k => k === 'img' ? PARTS[rsPart('l')].s : XL_AUD[k].s;
+async function xaGetAll(){
+  if(xaQ) return;
+  xaQ = new Set(xaLeft()); xaPaint();
+  let lock = null, full = false, bad = [...xaQ];
+  try{ lock = await navigator.wakeLock.request('screen'); }catch(e){}   // the screen kept on: a phone that sleeps cuts the download
+  for(let n = 0; n < 3 && bad.length && !full; n++){
+    if(n){ bad.forEach(k => xaQ.add(k)); xaPaint(); await new Promise(r => setTimeout(r, 2000 * n)); }
+    const todo = bad; bad = [];
+    for(const k of todo){
+      xaQ.delete(k);
+      const r = k === 'img' ? await rsGet(rsPart('l'), true) : await xaGet(k, true);
+      if(r === 'full'){ full = true; break; }
+      if(!r) bad.push(k);
+    }
+  }
+  xaQ = null; xaPaint();
+  if(lock) lock.release().catch(() => {});
+  if(bad.length && !full) toast(tx('Download failed. Check your connection and try again.'));
 }
 async function xaDrop(bk){
   const f = XL_AUD[bk].f; xlStop();
@@ -9151,7 +9177,7 @@ function xaBar(bk){ const u = document.querySelector(`[data-xaj="${bk}"] u`), j 
 function xaRows(){
   return xaPic() + XM_KINDS.l.books.map(bk => {
     const a = XL_AUD[bk], j = xaJob[bk], have = xaHas(bk);
-    const act = j ? `<span class="xa-pg" data-xaj="${bk}"><u style="width:${j.got / j.all * 100}%"></u></span>`
+    const act = j || xaQ && xaQ.has(bk) ? `<span class="xa-pg" data-xaj="${bk}"><u style="width:${j ? j.got / j.all * 100 : 0}%"></u></span>`   // waiting its turn: an empty bar
       : have ? `<span class="xa-ok">✓</span><button type="button" class="xa-b del" data-xadel="${bk}">${tx('Delete')}</button>`
       : `<button type="button" class="xa-b" data-xaget="${bk}">${tx('Download')}</button>`;
     return `<div class="xa-row"><span class="xa-n"><b>${esc(xmBookName(bk))}</b><small>${xaMB(a.s)}</small></span>${act}</div>`;
@@ -9160,13 +9186,13 @@ function xaRows(){
 function xaPic(){   // the list's first row: the question images (needed before a test starts)
   const n = rsPart('l'); if(!n) return '';
   const j = rsJob[n], ok = rsReady('l');
-  const act = j ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j.got / PARTS[n].s * 100}%"></u></span>` : ok ? `<span class="xa-ok">✓</span><button type="button" class="xa-b del" data-rsdel="${n}">${tx('Delete')}</button>` : `<button type="button" class="xa-b" data-rsget="${n}">${tx('Download')}</button>`;
+  const act = j || !ok && xaQ && xaQ.has('img') ? `<span class="xa-pg" data-rsj="${n}"><u style="width:${j ? j.got / PARTS[n].s * 100 : 0}%"></u></span>` : ok ? `<span class="xa-ok">✓</span><button type="button" class="xa-b del" data-rsdel="${n}">${tx('Delete')}</button>` : `<button type="button" class="xa-b" data-rsget="${n}">${tx('Download')}</button>`;
   return `<div class="xa-row"><span class="xa-n"><b>${tx('Question images')}</b><small>${xaMB(PARTS[n].s)}</small></span>${act}</div>`;   // the list's first row
 }
 function xaPaint(){
   const l = document.getElementById('xaList'); if(l) l.innerHTML = xaRows();
-  const all = document.getElementById('xaAll'), left = XM_KINDS.l.books.filter(bk => !xaHas(bk) && !xaJob[bk]);
-  if(all){ all.disabled = !left.length; all.textContent = left.length ? tx('Download all audio ({0})', xaMB(left.reduce((n, bk) => n + XL_AUD[bk].s, 0))) : tx('All downloaded'); }
+  const all = document.getElementById('xaAll'), left = xaLeft(), busy = !!xaQ || !left.length && (Object.keys(xaJob).length || rsJob[rsPart('l')]);
+  if(all){ all.disabled = busy || !left.length; all.textContent = busy ? tx('Downloading…') : left.length ? tx('Download all ({0})', xaMB(left.reduce((n, k) => n + xaSize(k), 0))) : tx('All downloaded'); }
   if(XM_KIND === 'l' && examEl.classList.contains('on')) xmRender();
 }
 function xaForm(){
@@ -9186,7 +9212,7 @@ function xaForm(){
       askConfirm(tx('Delete the audio of {0}?', xmBookName(bk)), tx('It is removed from this device. You can download it again later.'), tx('Delete'), true).then(y => { if(y) xaDrop(bk); });
     }
   };
-  document.getElementById('xaAll').onclick = async () => { for(const bk of XM_KINDS.l.books) if(!xaHas(bk) && !await xaGet(bk)) break; };   // one fails (offline): the rest are not tried
+  document.getElementById('xaAll').onclick = xaGetAll;
   const inp = document.getElementById('xaPickI');
   document.getElementById('xaPickB').onclick = () => inp.click();
   inp.onchange = () => { if(inp.files.length) xaPick([...inp.files]); inp.value = ''; };
