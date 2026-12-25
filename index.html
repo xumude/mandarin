@@ -564,11 +564,11 @@
   .xm-head{ padding:calc(18px + env(safe-area-inset-top,0px)) 0 4px; }
   .xm-head{ position:relative; }
   .xm-head b{ display:block; font-size:1.45rem; }
-  .xm-head:has(.dc:not([hidden])) b{ padding-right:62px; }
-  .dc{ position:absolute; right:-3px; top:calc(19px + env(safe-area-inset-top,0px)); height:40px; padding:0 8px; display:flex; align-items:center; gap:5px; border:0; background:none; font:inherit; font-size:1.02rem; font-weight:600; color:var(--sub); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .xm-head:has(.dc:not([hidden])) b{ padding-right:70px; }
+  .dc{ position:absolute; right:-8px; top:calc(10px + env(safe-area-inset-top,0px)); padding:8px; display:flex; align-items:baseline; gap:6px; border:0; background:none; font:inherit; font-size:1.45rem; font-weight:600; color:var(--sub); cursor:pointer; -webkit-tap-highlight-color:transparent; }   /* on the title's line, as tall as its capitals */
   .dc[hidden]{ display:none; }
-  .dc svg{ width:22px; height:22px; fill:currentColor; }
-  .xm-head .dc-b{ position:absolute; right:3px; top:42px; z-index:5; padding:9px 13px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; color:var(--text); font-size:.88rem; font-weight:500; white-space:nowrap; text-align:left; line-height:1.4; box-shadow:0 6px 20px rgba(0,0,0,.35); opacity:0; visibility:hidden; transform:translateY(-4px); transition:opacity .15s, transform .15s, visibility .15s; }
+  .dc svg{ flex:none; width:.7em; height:.73em; fill:currentColor; }
+  .xm-head .dc-b{ position:absolute; right:8px; top:calc(100% + 2px); z-index:5; padding:9px 13px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; color:var(--text); font-size:.88rem; font-weight:500; white-space:nowrap; text-align:left; line-height:1.4; box-shadow:0 6px 20px rgba(0,0,0,.35); opacity:0; visibility:hidden; transform:translateY(-4px); transition:opacity .15s, transform .15s, visibility .15s; }
   .dc.on .dc-b{ opacity:1; visibility:visible; transform:none; }
   .dc-b::before{ content:''; position:absolute; right:18px; top:-6px; width:10px; height:10px; background:inherit; border:1px solid var(--border); border-right:0; border-bottom:0; transform:rotate(45deg); }
   .xm-head span{ color:var(--sub); font-size:.85rem; }
@@ -9522,7 +9522,7 @@ function dcPaint(){
   const b = document.getElementById('dcBtn'); if(!b) return;
   b.hidden = !dcN; if(!dcN) return;
   const say = dcN === 1 ? tx('1 person studied today') : tx('{0} people studied today', dcN.toLocaleString('en-US'));
-  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.8 20.5c0-4.4 3.6-7.2 8.2-7.2s8.2 2.8 8.2 7.2c0 .6-.4 1-1 1H4.8c-.6 0-1-.4-1-1z"/></svg>${dcN > 9999 ? '9999+' : dcN}<span class="dc-b" aria-hidden="true">${esc(say)}</span>`;
+  b.innerHTML = `<svg viewBox="3.3 3.3 17.4 18.2" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.8 20.5c0-4.4 3.6-7.2 8.2-7.2s8.2 2.8 8.2 7.2c0 .6-.4 1-1 1H4.8c-.6 0-1-.4-1-1z"/></svg>${dcN > 9999 ? '9999+' : dcN}<span class="dc-b" aria-hidden="true">${esc(say)}</span>`;
   b.setAttribute('aria-label', say);
 }
 let dcT = 0;
