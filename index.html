@@ -564,8 +564,8 @@
   .xm-head{ padding:calc(18px + env(safe-area-inset-top,0px)) 0 4px; }
   .xm-head{ position:relative; }
   .xm-head b{ display:block; font-size:1.45rem; }
-  .xm-head:has(.dc:not([hidden])) b{ padding-right:70px; }
-  .dc{ position:absolute; right:-8px; top:calc(10px + env(safe-area-inset-top,0px)); padding:8px; display:flex; align-items:baseline; gap:6px; border:0; background:none; font:inherit; font-size:1.45rem; font-weight:600; color:var(--sub); cursor:pointer; -webkit-tap-highlight-color:transparent; }   /* on the title's line, as tall as its capitals */
+  .xm-head:has(.dc:not([hidden])) b{ padding-right:56px; }
+  .dc{ position:absolute; right:-8px; top:calc(17px + env(safe-area-inset-top,0px)); padding:8px; display:flex; align-items:baseline; gap:5px; border:0; background:none; font:inherit; font-size:1.08rem; font-weight:600; color:var(--sub); cursor:pointer; -webkit-tap-highlight-color:transparent; }   /* level with the title's hanzi, and as tall */
   .dc[hidden]{ display:none; }
   .dc svg{ flex:none; width:.7em; height:.73em; fill:currentColor; }
   .xm-head .dc-b{ position:absolute; right:8px; top:calc(100% + 2px); z-index:5; padding:9px 13px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; color:var(--text); font-size:.88rem; font-weight:500; white-space:nowrap; text-align:left; line-height:1.4; box-shadow:0 6px 20px rgba(0,0,0,.35); opacity:0; visibility:hidden; transform:translateY(-4px); transition:opacity .15s, transform .15s, visibility .15s; }
