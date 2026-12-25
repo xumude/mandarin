@@ -8448,7 +8448,7 @@ function lnDl(){   // Path opened before that was done: the same loading ring as
   const prog = got => set(Math.min(99, got / PARTS.mascot.s * 100));
   mascotPart(prog).then(() => {
     mascotProg.delete(prog); set(100); setTimeout(() => { end(); if(mascotMine() === 'brown'){ mascotBrownSoon = false; mascotBrownWarm(); } if(learnEl.classList.contains('on')) lnHint('back'); }, 150);
-  }, () => { mascotProg.delete(prog); end(); toast(tx('Download failed. Check your connection and try again.')); closeLearn(); });
+  }, () => { mascotProg.delete(prog); end(); if(learnEl.classList.contains('on')){ toast(tx('Download failed. Check your connection and try again.')); closeLearn(); } });   // the swipe given up: nothing to say
 }
 function closeLearn(){ lnSettle(false); }
 // may a swipe start now? Not over a dialog, a card's details, the TOCFL test, the quiz, or a text box (a lesson: yes, it goes with Learn)
