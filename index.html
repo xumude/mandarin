@@ -565,9 +565,9 @@
   .xm-head{ position:relative; }
   .xm-head b{ display:block; font-size:1.45rem; }
   .xm-head:has(.dc:not([hidden])) b{ padding-right:56px; }
-  .dc{ position:absolute; right:-8px; top:calc(17px + env(safe-area-inset-top,0px)); padding:8px; display:flex; align-items:center; gap:5px; border:0; background:none; font:inherit; font-size:.92rem; line-height:20px; font-weight:600; color:var(--sub); cursor:pointer; -webkit-tap-highlight-color:transparent; }   /* level with the title's hanzi; the figure as tall as they are, the number a little less, on its middle */
+  .dc{ position:absolute; right:-8px; top:calc(17px + env(safe-area-inset-top,0px)); padding:8px; display:flex; align-items:center; gap:5px; border:0; background:none; font:inherit; font-size:.92rem; line-height:20px; font-weight:600; color:var(--text); cursor:pointer; -webkit-tap-highlight-color:transparent; }   /* level with the title's hanzi; the figure as tall as they are, the number a little less, on its middle */
   .dc[hidden]{ display:none; }
-  .dc svg{ flex:none; width:12px; height:12.6px; fill:currentColor; }
+  .dc svg{ flex:none; width:12px; height:12.6px; fill:var(--sub); }
   .xm-head .dc-b{ position:absolute; right:8px; top:calc(100% + 2px); z-index:5; padding:9px 13px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; color:var(--text); font-size:.88rem; font-weight:500; white-space:nowrap; text-align:left; line-height:1.4; box-shadow:0 6px 20px rgba(0,0,0,.35); opacity:0; visibility:hidden; transform:translateY(-4px); transition:opacity .15s, transform .15s, visibility .15s; }
   .dc.on .dc-b{ opacity:1; visibility:visible; transform:none; }
   .dc-b::before{ content:''; position:absolute; right:18px; top:-6px; width:10px; height:10px; background:inherit; border:1px solid var(--border); border-right:0; border-bottom:0; transform:rotate(45deg); }
