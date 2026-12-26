@@ -9032,24 +9032,28 @@ function xlScript(bk, it){   // the first part of the explanation's box: the lin
 }
 // read aloud by the phone's voice (the recordings come later): a man lower, a woman higher, the rest in between
 let xlSeq = 0;
+let xlPos = null;   // where the sound is: {bk, i, onlyQ, k: the part (or the sentence), t: its time}; kept at a pause, gone at the end
 function xlStop(){
   if(XR && XR.qPlay) xlArm();   // a test's question: its recording has stopped, its 10 s start
   xlSeq++; try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
-  clearInterval(xaPoll); try{ if(!xaEl.paused){ xaEl.pause(); setAudioSession(); } }catch(e){}
+  clearInterval(xaPoll); try{ if(!xaEl.paused){ if(xlPos && xlPos.t != null) xlPos.t = xaEl.currentTime; xaEl.pause(); setAudioSession(); } }catch(e){}
   xmBody.querySelectorAll('.xl-pb').forEach(b => { b.classList.remove('on'); b.innerHTML = W_IC.play; b.setAttribute('aria-label', tx('Play')); });
 }
-function xlPlay(bk, i, onlyQ){
+function xlPlay(bk, i, onlyQ, at){   // at: go on from there (a pause in practice)
   xlStop();
-  if(xaHas(bk)){ xaPlay(bk, xmIt(bk, i), onlyQ); return; }   // the test's own recording, when this volume is on the device
+  if(at) onlyQ = at.onlyQ;
+  const pos = xlPos = {bk, i, onlyQ, k: at ? at.k : 0, t: at ? at.t : null};
+  if(xaHas(bk)){ xaPlay(bk, xmIt(bk, i), onlyQ, pos); return; }   // the test's own recording, when this volume is on the device
   if(!lsCanHear()){ toast(tx('No voice for Chinese on this device')); return; }
   const it = xmIt(bk, i), seq = xlSeq, v = pickVoice(), lines = [];
   // a long passage is read a sentence at a time: some phones stop a long utterance part way
   xlLines(bk, it, onlyQ).forEach(([w, t]) => { (t.match(/[^。！？]+[。！？」]*/g) || [t]).forEach((c, j, a) => lines.push([w, c, j, j === a.length - 1])); });
   const b = xmBody.querySelector('.xl-pb'); if(b){ b.classList.add('on'); b.innerHTML = W_IC.pause; b.setAttribute('aria-label', tx('Pause')); }
-  let k = 0;
+  let k = pos.k;
   const next = () => {
     if(seq !== xlSeq) return;
-    if(k >= lines.length){ xlStop(); return; }
+    if(k >= lines.length){ xlPos = null; xlStop(); return; }
+    pos.k = k;
     const [w, t, j, last] = lines[k++], o = w && 'ABCD'.includes(w);
     const u = new SpeechSynthesisUtterance((o && !j ? w + '，' : '') + t.replace(/[（(][^)）]*[)）]/g, ''));
     u.lang = 'zh-TW'; if(v){ u.voice = v; u.lang = v.lang; }
@@ -9065,7 +9069,8 @@ xmBody.addEventListener('click', e => {
   e.stopPropagation(); xaUnlock();
   if(b.classList.contains('on')){ xlStop(); return; }
   const c = XR.sim && !XR.done ? XR.cur : XR.rvCur || (!XR.sim ? {bk: XR.bk, i: XR.idx[XR.pos]} : null);
-  if(c) xlPlay(c.bk, c.i);
+  const at = c && !(XR.sim && !XR.done) && xlPos && xlPos.bk === c.bk && xlPos.i === c.i ? xlPos : null;   // in practice ▶ goes on from the pause; in the test it starts over
+  if(c) xlPlay(c.bk, c.i, false, at);
 }, true);
 // ---------- the test's own recordings: one file per volume, downloaded once and kept on this device (IndexedDB), apart
 // from the page, so an update of the page downloads nothing again; XL_AUD gives where each question is in its file ----------
@@ -9075,6 +9080,7 @@ xaEl.addEventListener('error', () => { if(xaEl.src.startsWith('blob:')) xlStop()
 let xaDB = null, xaHave = {}, xaURL = {}, xaJob = {}, xaPoll = null, xaUnl = false;
 function xaUnlock(){   // a phone lets a sound start later (after a wait, or reading the file) once it has played on a tap: a moment of silence, on the first tap
   if(xaUnl || !Object.keys(xaHave).length) return; xaUnl = true;
+  if(!xaEl.paused) return;   // playing already: nothing to open, and its place is kept
   try{ xaEl.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; const p = xaEl.play(); if(p && p.then) p.then(() => { if(xaEl.src.startsWith('data:')) xaEl.pause(); }, () => { xaUnl = false; }); }catch(e){ xaUnl = false; }
 }
 function xaOpen(){
@@ -9158,7 +9164,7 @@ async function xaSrc(bk){
   const b = await xaDo('readonly', st => st.get(f)).catch(() => null);
   return b ? (xaURL[f] = URL.createObjectURL(b)) : null;
 }
-function xaPlay(bk, it, onlyQ){   // the passage (first question of a group, or asked again) and then the question
+function xaPlay(bk, it, onlyQ, pos){   // the passage (first question of a group, or asked again) and then the question
   const seq = xlSeq, a = XL_AUD[bk], segs = [], g = it[4] && a.p[it[4]];
   if(g && !onlyQ) segs.push(g);
   if(a.q[it[0]]) segs.push(a.q[it[0]]);
@@ -9166,18 +9172,19 @@ function xaPlay(bk, it, onlyQ){   // the passage (first question of a group, or 
   xaSrc(bk).then(u => {
     if(seq !== xlSeq) return;
     if(!u){ xlStop(); return; }
-    let k = 0;
+    let k = pos.k < segs.length ? pos.k : 0;
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}   // iPhone: heard with the silent switch on too (the app's sounds are "ambient", hushed by it)
     const go = () => {
       if(seq !== xlSeq) return;
-      if(k >= segs.length){ xlStop(); return; }
-      const [s, e] = segs[k++];
-      try{ xaEl.currentTime = s; }catch(er){}
+      if(k >= segs.length){ xlPos = null; xlStop(); return; }
+      const [s, e] = segs[k], from = k === pos.k && pos.t != null ? Math.min(Math.max(pos.t, s), e) : s;
+      pos.k = k++; pos.t = from;
+      try{ xaEl.currentTime = from; }catch(er){}
       const pr = xaEl.play(); if(pr && pr.catch) pr.catch(() => { if(seq === xlSeq) xlStop(); });
       clearInterval(xaPoll);
       xaPoll = setInterval(() => {
         if(seq !== xlSeq){ clearInterval(xaPoll); return; }
-        if(xaEl.currentTime >= e || xaEl.ended){ clearInterval(xaPoll); xaEl.pause(); setTimeout(go, 350); }
+        if(xaEl.currentTime >= e || xaEl.ended){ clearInterval(xaPoll); xaEl.pause(); pos.k = k; pos.t = null; setTimeout(go, 350); }
       }, 50);
     };
     if(xaEl.src !== u){ xaEl.src = u; xaEl.addEventListener('loadedmetadata', go, {once: true}); xaEl.load(); }
@@ -9238,7 +9245,7 @@ function xlAuto(bk, i, prev){
   setTimeout(() => { if(XR && xmBody.querySelector('.xl-pb')){ xlPlay(bk, i, same); if(r && r === XR && r.qWait) r.qPlay = true; } }, 250);
 }
 function xmShow(html, foot){
-  xlStop();
+  xlStop(); xlPos = null;
   xmBody.innerHTML = html; xmBody.scrollTop = 0;
   xmFoot.innerHTML = foot || '';
 }
